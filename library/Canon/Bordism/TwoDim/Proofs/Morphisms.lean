@@ -58,7 +58,7 @@ from that equation; here `F` and `G` are arbitrary symmetric monoidal functors o
 category, and the decomposition of a cobordism into elementary ones is the theorem
 `BordismB.generated`, proved by induction on the critical points of a Morse function
 (`BordismB.IsMorseOn.exists_isGluing_generated`). -/
-theorem isHom_app_circle_and_exists_hom_of_isHom_proved (𝔽 : Type u) [Field 𝔽]
+theorem isHom_app_circle_and_exists_hom_of_isHom_proved (𝔽 : Type u) [CommRing 𝔽]
     (F G : TQFT 1 (ModuleCat.{u} 𝔽)) :
     (∀ η : F ⟶ G,
       FrobeniusAlgebra.IsHom F.circleMul F.circleUnit F.circleComul F.circleCounit

@@ -67,7 +67,7 @@ for a gluing (`BordismB.genus_glue`) is a Mayer–Vietoris computation along the
 categories are groupoids because a homomorphism of Frobenius algebras is bijective
 (`FrobeniusAlgebra.exists_bialgHom_inverse`) and the functor reflects isomorphisms, in place of
 Lemma A.2. -/
-theorem exists_equivalence_commFrobAlgCat_proved (k : Type u) [Field k] :
+theorem exists_equivalence_commFrobAlgCat_proved (k : Type u) [CommRing k] :
     IsGroupoid (TQFT 1 (ModuleCat.{u} k)) ∧ IsGroupoid (CommFrobAlgCat.{u, u} k) ∧
       ∃ e : TQFT 1 (ModuleCat.{u} k) ≌ CommFrobAlgCat.{u, u} k,
         ∀ Z : TQFT 1 (ModuleCat.{u} k), ∃ φ : Z.obj circle ≃ₗ[k] e.functor.obj Z,
