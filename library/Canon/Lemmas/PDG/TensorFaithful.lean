@@ -78,7 +78,7 @@ theorem algHom_tensor_injective_of_basis {k V W A B C ι κ : Type*} [CommRing k
     TensorProduct.eq_repr_basis_right bB t
   suffices c = 0 by simp [this]
   refine Finsupp.ext fun j => hα (by
-    rw [map_zero]
+    rw [Finsupp.zero_apply, map_zero]
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.zero_apply, ← bV.forall_coord_eq_zero_iff]
     intro i
