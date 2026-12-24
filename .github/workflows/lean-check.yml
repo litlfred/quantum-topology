@@ -1,0 +1,170 @@
+name: Lean 4.33.1 Check (Changed Modules & Checks)
+
+on:
+  pull_request:
+    paths:
+      - "library/**"
+      - ".github/workflows/lean-check.yml"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag, or SHA to check (default: current ref)"
+        required: false
+        default: ""
+      targets:
+        description: "Optional space-separated Lake targets (e.g. Check.R0891 Check.R0892); auto-detected from git diff if empty"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "lean-check-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  lean-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Sparse checkout library, pinnacles, and tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          sparse-checkout: |
+            library
+            pinnacles
+            tools
+          sparse-checkout-cone-mode: true
+          fetch-depth: 0
+
+      - name: Fetch base branch for diff resolution
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=50 origin "${{ github.event.pull_request.base.sha }}"
+          else
+            git fetch --no-tags --depth=50 origin main
+          fi
+
+      - name: Resolve changed Lean modules and Check targets
+        id: resolve
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import csv, os, subprocess, sys
+          from pathlib import Path
+
+          manual = os.environ.get("MANUAL_TARGETS", "").strip()
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          base_sha = os.environ.get("BASE_SHA", "").strip()
+
+          if event == "pull_request" and base_sha:
+            diff_range = f"{base_sha}...HEAD"
+          else:
+            diff_range = "origin/main...HEAD"
+
+          out = subprocess.check_output(
+            ["git", "diff", "--name-only", "--diff-filter=ACMR", diff_range],
+            text=True,
+          )
+          changed = [line.strip() for line in out.splitlines() if line.strip()]
+          lean_changed = [p for p in changed if p.startswith("library/") and p.endswith(".lean")]
+
+          print("Changed Lean files:", lean_changed)
+
+          targets = []
+          seen = set()
+          def add(t):
+            if t and t not in seen:
+              seen.add(t)
+              targets.append(t)
+
+          if manual:
+            for t in manual.split():
+              add(t)
+          else:
+            rel_changed = [p[len("library/"):] for p in lean_changed]
+            for rel in rel_changed:
+              mod = rel[:-5].replace("/", ".")
+              if mod.startswith("Canon.") or mod.startswith("Check."):
+                add(mod)
+
+            results_csv = Path("pinnacles/results.csv")
+            beneath_csv = Path("pinnacles/files-beneath.csv")
+            rows = list(csv.DictReader(results_csv.open(encoding="utf-8"))) if results_csv.exists() else []
+            direct_hits = set()
+            for rel in rel_changed:
+              matched = False
+              for r in rows:
+                if rel in (r.get("statement_file", ""), r.get("proof_file", "")):
+                  cf = r.get("check_file", "")
+                  if cf.endswith(".lean"):
+                    add(cf[:-5].replace("/", "."))
+                    matched = True
+              if matched:
+                direct_hits.add(rel)
+
+            # For changed helper/definition files with no direct results.csv hit,
+            # also include checks from files-beneath.csv (capped to keep CI lightweight).
+            unmatched = [rel for rel in rel_changed if rel not in direct_hits and rel.startswith("Canon/")]
+            if unmatched and beneath_csv.exists():
+              beneath_pins = set()
+              with beneath_csv.open(encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                  if row.get("file") in unmatched:
+                    beneath_pins.add(row.get("pinnacle", ""))
+              extra = []
+              for r in rows:
+                r_pins = set(r.get("pinnacles", "").split(";"))
+                if r_pins & beneath_pins:
+                  cf = r.get("check_file", "")
+                  if cf.endswith(".lean"):
+                    extra.append(cf[:-5].replace("/", "."))
+              for t in sorted(set(extra))[:12]:
+                add(t)
+
+          print("Resolved Lake targets:", targets)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+            gh_out.write(f"targets={' '.join(targets)}\n")
+            gh_out.write(f"changed_files={' '.join(lean_changed)}\n")
+          PY
+        env:
+          MANUAL_TARGETS: ${{ inputs.targets }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+      - name: Run scrub check on changed Lean files
+        if: steps.resolve.outputs.changed_files != ''
+        run: |
+          mkdir -p /tmp/scrub-stage
+          for f in ${{ steps.resolve.outputs.changed_files }}; do
+            mkdir -p "/tmp/scrub-stage/$(dirname "$f")"
+            cp "$f" "/tmp/scrub-stage/$f"
+          done
+          python3 -I tools/scrub_check.py /tmp/scrub-stage
+
+      - name: Install elan (Lean version manager)
+        if: steps.resolve.outputs.targets != ''
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib olean cache (v4.33.1)
+        if: steps.resolve.outputs.targets != ''
+        working-directory: library
+        run: |
+          lean --version
+          lake exe cache get
+
+      - name: Build changed Lean modules and Check targets
+        if: steps.resolve.outputs.targets != ''
+        working-directory: library
+        run: |
+          set -o pipefail
+          lake build ${{ steps.resolve.outputs.targets }} 2>&1 | tee /tmp/lean-check.log
+          echo "=== Axiom summary ==="
+          grep -E "depends on axioms:" /tmp/lean-check.log || true
+          if grep -E "depends on axioms:.*(sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler)" /tmp/lean-check.log; then
+            echo "ERROR: Forbidden axiom detected in Check target!" >&2
+            exit 1
+          fi
