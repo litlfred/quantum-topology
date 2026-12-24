@@ -32,7 +32,8 @@ namespace Vassiliev
 
 open Knot Diagram LinkPoly LaurentPolynomial
 
-/-- **The Birman–Lin theorem.** Let `F` be a field of characteristic zero.  Each of the three
+/-- **The Birman–Lin theorem.** Let `F` be a commutative `ℚ`-algebra (in particular, any field of
+characteristic zero).  Each of the three
 power series in `h` described below is attached to a knot `K` in `ℝ³`: it is the same for all
 oriented diagrams `(D, o)` of `K` and has rational coefficients.  For every `n`, the function that
 sends `K` to the coefficient of `h ^ n`, read in `F`, is a Vassiliev invariant of knots: of order
@@ -55,10 +56,10 @@ at most `m` for some `m`.
    coefficients.
 
 Catalogue: qt-thm-jones-homfly-kauffman-coefficients-are-vassiliev-invariants
-Convention: the Jones polynomial is in `t ^ (1 / 2)`, set to `e ^ (h / 2)`; the HOMFLY and Kauffman polynomials at the substituted parameters are the functions on oriented diagrams satisfying their relations in power series in `h`, with `a = l⁻¹`, `z = m` for HOMFLY; knots are parametrized, so oriented.
+Convention: over any commutative `ℚ`-algebra (`[CommRing F] [Algebra ℚ F]`), covering every field of characteristic zero; the Jones polynomial is in `t ^ (1 / 2)`, set to `e ^ (h / 2)`; the HOMFLY and Kauffman polynomials at the substituted parameters are the functions on oriented diagrams satisfying their relations in power series in `h`, with `a = l⁻¹`, `z = m` for HOMFLY; knots are parametrized, so oriented.
 First proved or stated (we believe): Birman, Lin (1993), Knot polynomials and Vassiliev's invariants; Gusarov (1991), A new form of the Conway–Jones polynomial of oriented links. -/
-theorem exists_isVassilievOfOrderLE_coeff_jones_homfly_kauffman (F : Type*) [Field F]
-    [CharZero F] :
+theorem exists_isVassilievOfOrderLE_coeff_jones_homfly_kauffman (F : Type*) [CommRing F]
+    [Algebra ℚ F] :
     (∃ S : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1 → PowerSeries ℚ,
       (∀ (K : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1) (D : PD) (o : D.Orientation),
         D.IsDiagramOf o K → PowerSeries.rescale (1 / 2 : ℚ) (expSubstB (jones D o)) = S K) ∧

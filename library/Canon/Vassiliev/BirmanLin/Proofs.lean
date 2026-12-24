@@ -53,8 +53,8 @@ from `LinkPoly.jones_skein`).  The Kauffman polynomial at `a = i e ^ ((N - 1) h)
 speak of the expansions `LaurentPolynomial.expExpansion c` at `T = e ^ (c h)`, which are the
 statement's substitution `LaurentPolynomial.expSubstB` followed by the rescaling of `h` by `c`
 (`LaurentPolynomial.rescale_expExpansion_one`). -/
-theorem exists_isVassilievOfOrderLE_coeff_jones_homfly_kauffman_proved (F : Type*) [Field F]
-    [CharZero F] :
+theorem exists_isVassilievOfOrderLE_coeff_jones_homfly_kauffman_proved (F : Type*) [CommRing F]
+    [Algebra ℚ F] :
     (∃ S : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1 → PowerSeries ℚ,
       (∀ (K : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1) (D : PD) (o : D.Orientation),
         D.IsDiagramOf o K → PowerSeries.rescale (1 / 2 : ℚ) (expSubstB (jones D o)) = S K) ∧
