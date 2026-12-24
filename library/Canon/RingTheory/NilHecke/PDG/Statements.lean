@@ -20,7 +20,8 @@ namespace NilHecke
 
 universe u
 
-/-- **The p-DG structure on the nilHecke algebras.**  Let `k` be a field of characteristic `p`.
+/-- **The p-DG structure on the nilHecke algebras.**  Let `k` be an integral domain of prime
+characteristic `p`.
 
 1. For every `n` the algebra `NH_n` acts faithfully on `k[x_0, …, x_{n-1}]`, `x_i` by
    multiplication and `δ_j` by the divided difference `f ↦ (f - s_j f)/(x_j - x_{j+1})`; it has
@@ -34,9 +35,9 @@ Catalogue: qt-thm-w-p-dg-structure-on-the-nilhecke-algebras
 First proved or stated (we believe): Khovanov, Qi (2012), An approach to categorification of some small quantum groups.
 See more: khovanov-qi-approach-categorification-some p.4
 
-Convention: the page's parameter `a` is `1`; strands are numbered from `0`. -/
-theorem exists_unique_pdg_derivation_nilHecke (p : ℕ) [Fact p.Prime] (k : Type u) [Field k]
-    [CharP k p] :
+Convention: over any integral domain of prime characteristic `p` (`[CommRing k] [IsDomain k] [CharP k p]`), covering every field of characteristic `p`; the page's parameter `a` is `1`; strands are numbered from `0`. -/
+theorem exists_unique_pdg_derivation_nilHecke (p : ℕ) [Fact p.Prime] (k : Type u) [CommRing k]
+    [IsDomain k] [CharP k p] :
     (∀ n : ℕ,
       (∃ ρ : StrandAlgebra k n →ₐ[k] Module.End k (MvPolynomial (Fin n) k),
         Function.Injective ρ ∧

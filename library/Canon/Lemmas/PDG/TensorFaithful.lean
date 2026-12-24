@@ -59,4 +59,41 @@ theorem algHom_tensor_injective {A B C : Type*} [Ring A] [Algebra k A] [Ring B] 
   exact (homTensorHomMap_injective (k := k)).comp
     (TensorProduct.map_injective_of_flat_flat _ _ hα hβ)
 
+/-- Over any commutative ring, an algebra map out of `A ⊗ B` is injective if `A`, `B`, `C` act
+compatibly on `V`, `W`, `V ⊗ W` with faithful actions of `A` and `B`, provided `V` and `B` are
+free modules. -/
+theorem algHom_tensor_injective_of_basis {k V W A B C ι κ : Type*} [CommRing k]
+    [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+    [Ring A] [Algebra k A] [Ring B] [Algebra k B] [Ring C] [Algebra k C]
+    (bV : Basis ι k V) (bB : Basis κ k B)
+    (α : A →ₐ[k] Module.End k V) (β : B →ₐ[k] Module.End k W)
+    (γ : C →ₐ[k] Module.End k (V ⊗[k] W)) (hα : Function.Injective α)
+    (hβ : Function.Injective β) (ι' : A ⊗[k] B →ₐ[k] C)
+    (hι : ∀ a b, γ (ι' (a ⊗ₜ b)) = TensorProduct.map (α a) (β b)) :
+    Function.Injective ι' := by
+  classical
+  rw [injective_iff_map_eq_zero]
+  intro t ht
+  obtain ⟨c, rfl⟩ : ∃ c : κ →₀ A, c.sum (fun j a => a ⊗ₜ[k] bB j) = t :=
+    TensorProduct.eq_repr_basis_right bB t
+  suffices c = 0 by simp [this]
+  refine Finsupp.ext fun j => hα (by
+    rw [map_zero]
+    refine LinearMap.ext fun v => ?_
+    rw [LinearMap.zero_apply, ← bV.forall_coord_eq_zero_iff]
+    intro i
+    have h0 : β (∑ l ∈ c.support, bV.coord i (α (c l) v) • bB l) = 0 := LinearMap.ext fun w => by
+      have hγt : γ (ι' (c.sum fun l a => a ⊗ₜ[k] bB l)) = 0 := by rw [ht, map_zero]
+      have h := congrArg (TensorProduct.lid k W)
+        (congrArg (TensorProduct.map (bV.coord i) LinearMap.id)
+          (LinearMap.congr_fun hγt (v ⊗ₜ[k] w)))
+      simp only [Finsupp.sum, map_sum, LinearMap.sum_apply, hι, TensorProduct.map_tmul,
+        LinearMap.id_apply, TensorProduct.lid_tmul, LinearMap.zero_apply, map_zero] at h
+      simpa [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply] using h
+    have hlin : ∑ l ∈ c.support, bV.coord i (α (c l) v) • bB l = 0 :=
+      hβ (h0.trans (map_zero β).symm)
+    by_cases hj : j ∈ c.support
+    · exact linearIndependent_iff'.mp bB.linearIndependent c.support _ hlin j hj
+    · rw [Finsupp.notMem_support_iff.mp hj, map_zero, LinearMap.zero_apply, map_zero])
+
 end PComplex
