@@ -17,9 +17,9 @@ open HeckeAlgebraB HeckeAlgebraB.TensorRep QuantumSchurWeyl
 
 namespace QuantumGroup
 
-section
+section CommRing
 
-variable {K : Type*} [Field K] (q : Kˣ) (N n : ℕ)
+variable {K : Type*} [CommRing K] (q : Kˣ) (N n : ℕ)
 
 /-- The action of the Hecke algebra on the tensor power. -/
 private noncomputable def heckeRep :
@@ -33,7 +33,7 @@ private theorem heckeRep_T (i : Fin (n - 1)) :
     heckeRep q N n (T _ _ i) =
       TensorPower.adjacentOperator K (Fin N → K) n i (jimboRMatrix q N) := by
   apply (toWords K N n).injective
-  rw [conj_adjacentOperator]
+  rw [conj_adjacentOperator_unit]
   exact ((toWords K N n).apply_symm_apply _).trans (wordHecke_T q i)
 
 /-- The image of an Artin generator in the Hecke algebra is the generator. -/
@@ -47,6 +47,12 @@ private theorem heckeRep_σ (i : Fin (n - 1)) :
     heckeRep q N n (@braidHom _ _ _ 1 invertibleOne n (Braid.BraidGroup.σ i)) =
       TensorPower.adjacentOperator K (Fin N → K) n i (jimboRMatrix q N) := by
   rw [braidHom_σ_eq, heckeRep_T]
+
+end CommRing
+
+section Field
+
+variable {K : Type*} [Field K] (q : Kˣ) {N n : ℕ}
 
 /-- The hypothesis on `q` for its powers in the field. -/
 private theorem root_coe (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) :
@@ -85,7 +91,7 @@ private theorem commute_heckeRep (x : Uq K q (glLattice N))
   exact (mem_actionAlgebra_iff q.ne_zero (root_coe q hq)).1
     ((mem_range_iff q hq _).1 ⟨x, rfl⟩) _ ((mem_range_heckeRep_iff q _).1 ⟨h, rfl⟩)
 
-end
+end Field
 
 
 /-- Jimbo's R-matrix satisfies the Hecke relations, and the representation of the braid group
@@ -93,11 +99,11 @@ factors through the Hecke algebra.
 
 Route: the source lists these relations without proof and quotes them from books, where the braid
 relation comes from the universal R-matrix.  Departure: no universal R-matrix is used.  In the basis
-of words the operators are exchanges of letters (`QuantumSchurWeyl.conj_adjacentOperator`), through
-which the Hecke algebra acts (`QuantumSchurWeyl.wordHecke_T`); their relations are proved case by
-case on the letters (`HeckeAlgebraB.TensorRep.gen_quadratic`, `HeckeAlgebraB.TensorRep.gen_braid`,
-`HeckeAlgebraB.TensorRep.gen_comm`). -/
-theorem jimboRMatrix_hecke_proved {k : Type*} [Field k] (q : kˣ)
+of words the operators are exchanges of letters (`QuantumSchurWeyl.conj_adjacentOperator_unit`),
+through which the Hecke algebra acts (`QuantumSchurWeyl.wordHecke_T`); their relations are proved
+case by case on the letters (`HeckeAlgebraB.TensorRep.gen_quadratic`,
+`HeckeAlgebraB.TensorRep.gen_braid`, `HeckeAlgebraB.TensorRep.gen_comm`). -/
+theorem jimboRMatrix_hecke_proved {k : Type*} [CommRing k] (q : kˣ)
     (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) {N n : ℕ} (hN : 1 ≤ N) (hn : 2 ≤ n) :
     (∀ i, IsUnit (TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N))) ∧
     (∀ i j : Fin (n - 1), i.val + 2 ≤ j.val ∨ j.val + 2 ≤ i.val →
@@ -172,17 +178,17 @@ the coproduct and its opposite.  Departure: no universal R-matrix is used; in th
 algebra of the first action is the centraliser of the exchanges
 (`QuantumSchurWeyl.mem_actionAlgebra_iff`), and these generate the image of the Hecke algebra
 (`QuantumSchurWeyl.range_wordHecke`). -/
-theorem hecke_gl_commute_proved (q : ℂˣ) (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) {N n : ℕ}
-    (hN : 1 ≤ N) (hn : 1 ≤ n) :
-    (∃ ρ : HeckeAlgebraB ℂ ((q : ℂ) - ((q⁻¹ : ℂˣ) : ℂ)) 1 n →ₐ[ℂ]
-        Module.End ℂ (⨂[ℂ]^n (Fin N → ℂ)),
+theorem hecke_gl_commute_proved {k : Type*} [Field k] (q : kˣ)
+    (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) {N n : ℕ} (hN : 1 ≤ N) (hn : 1 ≤ n) :
+    (∃ ρ : HeckeAlgebraB k ((q : k) - ((q⁻¹ : kˣ) : k)) 1 n →ₐ[k]
+        Module.End k (⨂[k]^n (Fin N → k)),
       (∀ i, ρ (@HeckeAlgebraB.braidHom _ _ _ 1 invertibleOne n (Braid.BraidGroup.σ i)) =
-        TensorPower.adjacentOperator ℂ (Fin N → ℂ) n i (jimboRMatrix q N)) ∧
-      ∀ (x : Uq ℂ q (glLattice N)) h,
+        TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N)) ∧
+      ∀ (x : Uq k q (glLattice N)) h,
         Commute (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n x) (ρ h)) ∧
     ∀ i, Hopf.IsRepHom (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n)
       (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n)
-      (TensorPower.adjacentOperator ℂ (Fin N → ℂ) n i (jimboRMatrix q N)) := by
+      (TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N)) := by
   refine ⟨⟨heckeRep q N n, heckeRep_σ q, commute_heckeRep q hq⟩, fun i x => ?_⟩
   rw [← heckeRep_T]
   exact (commute_heckeRep q hq x _).eq.symm

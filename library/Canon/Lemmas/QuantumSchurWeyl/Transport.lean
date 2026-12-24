@@ -25,10 +25,12 @@ namespace QuantumSchurWeyl
 
 open HeckeAlgebraB HeckeAlgebraB.TensorRep QuantumGroup
 
-variable {K : Type*} [Field K] {N n : ℕ} (q : Kˣ)
+section CommRing
+
+variable {K : Type*} [CommRing K] {N n : ℕ} (q : Kˣ)
 
 /-- The coordinate map: a pure tensor goes to the products of the coordinates of its factors. -/
-noncomputable def wordCoords (K : Type*) [Field K] (N n : ℕ) :
+noncomputable def wordCoords (K : Type*) [CommRing K] (N n : ℕ) :
     (⨂[K]^n (Fin N → K)) →ₗ[K] ((Fin n → Fin N) →₀ K) :=
   PiTensorProduct.lift (∑ f : Fin n → Fin N,
     ((MultilinearMap.mkPiAlgebra K (Fin n) K).compLinearMap fun j =>
@@ -49,7 +51,7 @@ theorem wordCoords_tprod_basis (f : Fin n → Fin N) :
     rw [Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj]), zero_smul]
 
 /-- The coordinates of a tensor in the basis of the words. -/
-noncomputable def wordEquiv (K : Type*) [Field K] (N n : ℕ) :
+noncomputable def wordEquiv (K : Type*) [CommRing K] (N n : ℕ) :
     (⨂[K]^n (Fin N → K)) ≃ₗ[K] ((Fin n → Fin N) →₀ K) :=
   LinearEquiv.ofLinearMap (wordCoords K N n)
     (Finsupp.linearCombination K fun f =>
@@ -73,7 +75,7 @@ theorem wordEquiv_symm_bas (f : Fin n → Fin N) :
   (LinearEquiv.symm_apply_eq _).2 (wordEquiv_tprod f).symm
 
 /-- The operators on the tensor power, in the basis of words. -/
-noncomputable def toWords (K : Type*) [Field K] (N n : ℕ) :
+noncomputable def toWords (K : Type*) [CommRing K] (N n : ℕ) :
     Module.End K (⨂[K]^n (Fin N → K)) ≃ₐ[K] Module.End K ((Fin n → Fin N) →₀ K) :=
   (wordEquiv K N n).conjAlgEquiv K
 
@@ -93,10 +95,36 @@ theorem jimboRMatrix_basis (a b : Fin N) :
   rw [← Module.Basis.tensorProduct_apply, jimboRMatrix, Module.Basis.constr_basis]
   simp [Module.Basis.tensorProduct_apply]
 
-/-- Jimbo's R-matrix on the factors `i`, `i + 1` is the exchange of these positions. -/
-theorem conj_adjacentOperator (i : Fin (n - 1)) :
+/-- Jimbo's exchange operator at positions `u`, `v` with unit parameter `q : Kˣ` over any
+commutative ring. -/
+noncomputable def exchangeU (q : Kˣ) (u v : Fin n) : Module.End K ((Fin n → Fin N) →₀ K) :=
+  ((q⁻¹ : Kˣ) : K) • op ((q : K) * q) (q : K) (fun _ => (q : K) * q) u v
+
+/-- On equal letters the unit-parameter exchange operator is `q`. -/
+theorem exchangeU_bas_of_eq {u v : Fin n} {f : Fin n → Fin N} (h : f u = f v) :
+    exchangeU q u v (bas f) = (q : K) • bas f := by
+  rw [exchangeU, LinearMap.smul_apply, op_bas, h, alpha_self, beta_self, zero_smul, add_zero,
+    smul_smul, ← mul_assoc, Units.inv_mul, one_mul]
+
+/-- An increasing pair is exchanged by `exchangeU`. -/
+theorem exchangeU_bas_of_lt {u v : Fin n} {f : Fin n → Fin N} (h : f u < f v) :
+    exchangeU q u v (bas f) = bas (f ∘ Equiv.swap u v) := by
+  rw [exchangeU, LinearMap.smul_apply, op_bas, alpha_of_lt _ _ h, beta_of_lt _ h, zero_smul,
+    zero_add, smul_smul, Units.inv_mul, one_smul]
+
+/-- A decreasing pair is exchanged by `exchangeU`, plus `(q - q⁻¹)` times the word. -/
+theorem exchangeU_bas_of_gt {u v : Fin n} {f : Fin n → Fin N} (h : f v < f u) :
+    exchangeU q u v (bas f) =
+      ((q : K) - ((q⁻¹ : Kˣ) : K)) • bas f + bas (f ∘ Equiv.swap u v) := by
+  rw [exchangeU, LinearMap.smul_apply, op_bas, alpha_of_gt _ _ h, beta_of_gt _ h, smul_add,
+    smul_smul, smul_smul, Units.inv_mul, one_smul, mul_sub, ← mul_assoc, Units.inv_mul, one_mul,
+    mul_one]
+
+/-- Jimbo's R-matrix on the factors `i`, `i + 1` is the unit-parameter exchange of these
+positions, over any commutative ring. -/
+theorem conj_adjacentOperator_unit (i : Fin (n - 1)) :
     toWords K N n (TensorPower.adjacentOperator K (Fin N → K) n i (jimboRMatrix q N)) =
-      exchange (q : K) (posL i) (posR i) := by
+      exchangeU q (posL i) (posR i) := by
   refine hom_ext_bas fun f => ?_
   set u : Fin n := posL i
   set v : Fin n := posR i
@@ -114,10 +142,62 @@ theorem conj_adjacentOperator (i : Fin (n - 1)) :
   have hs := put₂_swap f hne (f u) (f v)
   rw [put₂_self] at hs
   rcases lt_trichotomy (f u) (f v) with h | h | h
-  · rw [exchange_bas_of_lt q.ne_zero h, if_neg h.ne, if_neg h.not_gt, add_zero, hput, hs]
-  · rw [exchange_bas_of_eq q.ne_zero h, if_pos h, map_smul, map_smul, hput, put₂_self]
-  · rw [exchange_bas_of_gt q.ne_zero h, if_neg h.ne', if_pos h, map_add, map_smul, map_add,
-      map_smul, hput, hput, put₂_self, hs, Units.val_inv_eq_inv_val, add_comm]
+  · rw [exchangeU_bas_of_lt q h, if_neg h.ne, if_neg h.not_gt, add_zero, hput, hs]
+  · rw [exchangeU_bas_of_eq q h, if_pos h, map_smul, map_smul, hput, put₂_self]
+  · rw [exchangeU_bas_of_gt q h, if_neg h.ne', if_pos h, map_add, map_smul, map_add,
+      map_smul, hput, hput, put₂_self, hs, add_comm]
+
+/-- The quadratic relation of the unit-parameter exchanges over any commutative ring. -/
+theorem exchangeU_mul_self (i : Fin (n - 1)) :
+    exchangeU (N := N) q (posL i) (posR i) * exchangeU q (posL i) (posR i) =
+      ((q : K) - ((q⁻¹ : Kˣ) : K)) • exchangeU q (posL i) (posR i) +
+        algebraMap K _ (1 : K) := by
+  have h := gen_quadratic ((q : K) * q) (q : K) (fun _ : Fin N => (q : K) * q) rfl
+    (fun _ => Or.inl rfl) i
+  have hq : ((q⁻¹ : Kˣ) : K) * (q : K) = 1 := Units.inv_mul q
+  simp only [exchangeU, smul_mul_assoc, mul_smul_comm, h, smul_add, smul_smul, map_one,
+    Algebra.algebraMap_eq_smul_one]
+  congr 1
+  · congr 1
+    calc ((q⁻¹ : Kˣ) : K) * (((q⁻¹ : Kˣ) : K) * ((q : K) * (q : K) - 1))
+        = ((q⁻¹ : Kˣ) : K) * (((q⁻¹ : Kˣ) : K) * (q : K) * (q : K) - ((q⁻¹ : Kˣ) : K)) := by ring
+      _ = ((q⁻¹ : Kˣ) : K) * ((q : K) - ((q⁻¹ : Kˣ) : K)) := by rw [hq, one_mul]
+      _ = ((q : K) - ((q⁻¹ : Kˣ) : K)) * ((q⁻¹ : Kˣ) : K) := mul_comm _ _
+  · rw [show ((q⁻¹ : Kˣ) : K) * (((q⁻¹ : Kˣ) : K) * ((q : K) * (q : K))) =
+        (((q⁻¹ : Kˣ) : K) * (q : K)) * (((q⁻¹ : Kˣ) : K) * (q : K)) by ring, hq, one_mul,
+      one_smul]
+
+/-- The action of the Hecke algebra on the words, over any commutative ring. -/
+noncomputable def wordHecke (N n : ℕ) :
+    HeckeAlgebraB K ((q : K) - ((q⁻¹ : Kˣ) : K)) 1 n →ₐ[K]
+      Module.End K ((Fin n → Fin N) →₀ K) :=
+  lift _ 1 (fun i => exchangeU q (posL i) (posR i)) (exchangeU_mul_self q)
+    (fun i j hij => by
+      simp only [exchangeU, smul_mul_assoc, mul_smul_comm]
+      rw [gen_braid _ _ _ rfl (fun _ => Or.inl rfl) i j hij])
+    fun i j hij => by
+      simp only [exchangeU, smul_mul_assoc, mul_smul_comm]
+      rw [gen_comm _ _ _ i j hij]
+
+/-- The generators act by unit-parameter exchanges. -/
+theorem wordHecke_T (i : Fin (n - 1)) :
+    wordHecke q N n (T _ _ i) = exchangeU q (posL i) (posR i) :=
+  lift_T _ _ _ _ _ _ i
+
+end CommRing
+
+variable {K : Type*} [Field K] {N n : ℕ} (q : Kˣ)
+
+/-- Over a field, `exchangeU q` agrees with `exchange (q : K)`. -/
+theorem exchangeU_eq_exchange (u v : Fin n) :
+    exchangeU (N := N) q u v = exchange (q : K) u v := by
+  simp [exchangeU, exchange, Units.val_inv_eq_inv_val]
+
+/-- Jimbo's R-matrix on the factors `i`, `i + 1` is the exchange of these positions. -/
+theorem conj_adjacentOperator (i : Fin (n - 1)) :
+    toWords K N n (TensorPower.adjacentOperator K (Fin N → K) n i (jimboRMatrix q N)) =
+      exchange (q : K) (posL i) (posR i) :=
+  (conj_adjacentOperator_unit q i).trans (exchangeU_eq_exchange q _ _)
 
 section Generators
 
@@ -368,28 +448,7 @@ theorem exchange_mul_self (i : Fin (n - 1)) :
     exchange (N := N) (q : K) (posL i) (posR i) * exchange (q : K) (posL i) (posR i) =
       ((q : K) - ((q⁻¹ : Kˣ) : K)) • exchange (q : K) (posL i) (posR i) +
         algebraMap K _ (1 : K) := by
-  have h := gen_quadratic ((q : K) * q) (q : K) (fun _ : Fin N => (q : K) * q) rfl
-    (fun _ => Or.inl rfl) i
-  simp only [exchange, smul_mul_assoc, mul_smul_comm, h, smul_add, smul_smul, map_one,
-    Algebra.algebraMap_eq_smul_one, Units.val_inv_eq_inv_val]
-  match_scalars <;> field_simp
-
-/-- The action of the Hecke algebra on the words. -/
-noncomputable def wordHecke (N n : ℕ) :
-    HeckeAlgebraB K ((q : K) - ((q⁻¹ : Kˣ) : K)) 1 n →ₐ[K]
-      Module.End K ((Fin n → Fin N) →₀ K) :=
-  lift _ 1 (fun i => exchange (q : K) (posL i) (posR i)) (exchange_mul_self q)
-    (fun i j hij => by
-      simp only [exchange, smul_mul_assoc, mul_smul_comm]
-      rw [gen_braid _ _ _ rfl (fun _ => Or.inl rfl) i j hij])
-    fun i j hij => by
-      simp only [exchange, smul_mul_assoc, mul_smul_comm]
-      rw [gen_comm _ _ _ i j hij]
-
-/-- The generators act by exchanges. -/
-theorem wordHecke_T (i : Fin (n - 1)) :
-    wordHecke q N n (T _ _ i) = exchange (q : K) (posL i) (posR i) :=
-  lift_T _ _ _ _ _ _ i
+  simpa only [exchangeU_eq_exchange] using exchangeU_mul_self (N := N) q i
 
 /-- The image of the Hecke algebra is the exchange algebra. -/
 theorem range_wordHecke : (wordHecke q N n).range = exchangeAlgebra (q : K) := by
@@ -398,9 +457,9 @@ theorem range_wordHecke : (wordHecke q N n).range = exchangeAlgebra (q : K) := b
   ext x
   constructor
   · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
-    exact ⟨_, _, rfl, wordHecke_T q i⟩
+    exact ⟨_, _, rfl, (wordHecke_T q i).trans (exchangeU_eq_exchange q _ _)⟩
   · rintro ⟨u, v, huv, rfl⟩
-    refine ⟨_, ⟨⟨u, by omega⟩, rfl⟩, (wordHecke_T q _).trans ?_⟩
+    refine ⟨_, ⟨⟨u, by omega⟩, rfl⟩, ((wordHecke_T q _).trans (exchangeU_eq_exchange q _ _)).trans ?_⟩
     congr 1
     exact Fin.ext (by simp only [posR]; omega)
 
