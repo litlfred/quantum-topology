@@ -12,7 +12,8 @@ namespace StrandChord
 
 open CompletedChordAlgebra
 
-/-- Twisting and the set of all associators, over a field `K` of characteristic zero.
+/-- Twisting and the set of all associators, over any commutative `ℚ`-algebra `K` (in particular,
+any field of characteristic zero).
 
 1. If `Φ` is an associator and `F` is an invertible element of the completed algebra on two
    strands that is symmetric (fixed by the exchange of the two strands) and that becomes a scalar
@@ -22,8 +23,9 @@ open CompletedChordAlgebra
 3. The element `F` of the second part can be taken symmetric.
 
 Catalogue: qt-thm-classification-of-associators-up-to-twisting
+Convention: over any commutative `ℚ`-algebra (`[CommRing K] [Algebra ℚ K]`), covering every field of characteristic zero.
 First proved or stated (we believe): Drinfeld (1989), Quasi-Hopf algebras; Drinfeld (1990), On quasitriangular quasi-Hopf algebras and a group closely connected with Gal(Q̄/Q); Le, Murakami (1996), The universal Vassiliev-Kontsevich invariant for framed oriented links. -/
-theorem twist_classification (K : Type*) [Field K] [CharZero K] :
+theorem twist_classification (K : Type*) [CommRing K] [Algebra ℚ K] :
     (∀ (Φ : CompletedChordAlgebra K (Fin 3)) (F : (CompletedChordAlgebra K (Fin 2))ˣ),
       IsAssociator K Φ → permute K (Equiv.swap 0 1) F.val = F.val →
       (∃ c : K, delete K 0 F.val = algebraMap K (CompletedChordAlgebra K (Fin 1)) c) →
