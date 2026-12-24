@@ -1,1 +1,4 @@
 /library/.lake/
+/_site/
+__pycache__/
+*.pyc
