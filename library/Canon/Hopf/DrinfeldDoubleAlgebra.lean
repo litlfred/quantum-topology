@@ -101,7 +101,7 @@ noncomputable instance instRing : Ring (Carrier k H) :=
     one_mul := mul_inl_one_left k H
     mul_one := mul_inl_one_right k H }
 
-noncomputable instance instAlgebra : Algebra k (Carrier k H) :=
+noncomputable instance (priority := 50) instAlgebra : Algebra k (Carrier k H) :=
   Algebra.ofModule (fun c s t => LinearMap.map_smul₂ (mul k H) c s t)
     fun c s t => map_smul (mul k H s) c t
 
