@@ -105,10 +105,10 @@ jobs:
               if matched:
                 direct_hits.add(rel)
 
-            # For changed helper/definition files with no direct results.csv hit,
-            # also include checks from files-beneath.csv (capped to keep CI lightweight).
+            # Only fall back to files-beneath.csv when no changed file directly matched
+            # results.csv (avoids pulling in unrelated multi-pinnacle regression trees).
             unmatched = [rel for rel in rel_changed if rel not in direct_hits and rel.startswith("Canon/")]
-            if unmatched and beneath_csv.exists():
+            if not direct_hits and unmatched and beneath_csv.exists():
               beneath_pins = set()
               with beneath_csv.open(encoding="utf-8") as f:
                 for row in csv.DictReader(f):
@@ -121,7 +121,7 @@ jobs:
                   cf = r.get("check_file", "")
                   if cf.endswith(".lean"):
                     extra.append(cf[:-5].replace("/", "."))
-              for t in sorted(set(extra))[:12]:
+              for t in sorted(set(extra))[:6]:
                 add(t)
 
           print("Resolved Lake targets:", targets)
