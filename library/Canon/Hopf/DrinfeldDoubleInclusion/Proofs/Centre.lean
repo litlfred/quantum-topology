@@ -99,6 +99,20 @@ theorem rightCenter_hom_ext {P Q : (Center (FDRep k H)ᴹᵒᵖ)ᴹᵒᵖ} {f g 
     (h : f.unmop.f.unmop.1 = g.unmop.f.unmop.1) : f = g :=
   Quiver.Hom.unmop_inj (Center.ext _ _ (Quiver.Hom.unmop_inj (FDRep.hom_ext h)))
 
+
+set_option pp.explicit true in
+set_option pp.proofs false in
+set_option pp.deepTerms true in
+private theorem _diag_print :
+    letI := fdRepBraidedCategory k H
+    ∀ [(centreFunctor k H).Braided] (U V : FDRep k (DrinfeldDouble k H)),
+      True := by
+  let := fdRepBraidedCategory k H
+  intro _ U V
+  have f := FDRep.underlyingMap (Functor.LaxMonoidal.μ (centreFunctor k H) U V).unmop.f.unmop
+  trace_state
+  trivial
+
 /-- The lift is braided, with identity coherence maps. -/
 theorem exists_centreFunctor_braided :
     letI := fdRepBraidedCategory k H
