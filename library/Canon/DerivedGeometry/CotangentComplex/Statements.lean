@@ -16,7 +16,7 @@ open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Si
 
 namespace DerivedGeometry
 
-/-- The cotangent complex of an animated algebra.  Let `k` be a field of characteristic zero.
+/-- The cotangent complex of an animated algebra.  Let `k` be a commutative ring.
 Every map `A → B` of animated algebras has a universal derivation, whose module `L_{B/A}` is a
 connective `B`-module.  For a triangle `A → B → C` the universal derivations are joined by maps
 `e₁` and `e₂` over the two squares of the triangle, and for any such maps `L_{B/A} → L_{C/A}`
@@ -28,8 +28,9 @@ general the components of `L_{B/A}` are the Kähler differentials of the compone
 those of `A`, and the universal derivation is the classical one there.
 
 Catalogue: qt-thm-w-gl-cotangent-complex-of-animated-algebras
+Convention: over any commutative ring (matching André 1967 and Quillen 1970).
 First proved or stated (we believe): André (1967), Méthode simpliciale en algèbre homologique et algèbre commutative; Quillen (1970), On the (co-)homology of commutative rings. -/
-theorem cotangentComplex_animatedAlgebras (k : Type u) [Field k] [CharZero k] :
+theorem cotangentComplex_animatedAlgebras (k : Type u) [CommRing k] :
     (∀ f : (animatedAlgebraMaps k) _⦋0⦌,
       ∃ d, IsCotangentComplex (k := k) f d) ∧
     (∀ σ : (animatedAlgebras k) _⦋2⦌,

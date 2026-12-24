@@ -65,7 +65,7 @@ for coCartesian edges (`Cotangent.isCoCartesianEdge_of_isPushout`,
 `InfinityCat.isCoCartesianEdge_of_isPushoutSquare`).  The polynomial case is
 `FreeAlgebra.exists_isCotangentComplex_polynomial`; the components are those of
 `Cotangent.exists_inducesOnComponents_kaehler`. -/
-theorem cotangentComplex_animatedAlgebras_proved (k : Type u) [Field k] [CharZero k] :
+theorem cotangentComplex_animatedAlgebras_proved (k : Type u) [CommRing k] :
     (∀ f : (animatedAlgebraMaps k) _⦋0⦌,
       ∃ d, IsCotangentComplex (k := k) f d) ∧
     (∀ σ : (animatedAlgebras k) _⦋2⦌,
