@@ -25,7 +25,10 @@ namespace Hopf.DrinfeldDouble
 
 open CategoryTheory MonoidalCategory MonoidalOpposite
 
-variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+section CommRing
+
+variable (k H : Type u) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The product with unit `ε ⊗ 1`, the coproduct, the counit and the antipode on `H* ⊗ H` are
 those of a Hopf algebra, of which `R = ∑ (ε ⊗ eᵢ) ⊗ (eⁱ ⊗ 1)` is a universal R-matrix.
@@ -33,7 +36,8 @@ those of a Hopf algebra, of which `R = ∑ (ε ⊗ eᵢ) ⊗ (eⁱ ⊗ 1)` is a 
 Catalogue: qt-thm-w-the-drinfeld-double-of-a-finite-dimensional-hopf
 
 First proved or stated (we believe): Drinfeld (1986), Quantum groups, ICM Berkeley.
-See more: egno-tensor-categories p.216 -/
+See more: egno-tensor-categories p.216
+Convention: over any commutative ring for a finitely generated free Hopf algebra with bijective antipode (automatic over a field by Larson–Sweedler). -/
 theorem exists_hopfAlgebra_isUniversalRMatrix :
     let μ : DrinfeldDouble k H →ₗ[k] DrinfeldDouble k H →ₗ[k] DrinfeldDouble k H := mul k H
     let Δ : DrinfeldDouble k H →ₗ[k] DrinfeldDouble k H ⊗[k] DrinfeldDouble k H :=
@@ -57,7 +61,8 @@ bijective.
 Catalogue: qt-thm-w-factorizability-of-the-drinfeld-double
 
 First proved or stated (we believe): Reshetikhin, Semenov-Tian-Shansky (1988), Quantum R-matrices and factorization problems.
-See more: egno-tensor-categories p.216 -/
+See more: egno-tensor-categories p.216
+Convention: over any commutative ring for a finitely generated free Hopf algebra with bijective antipode (automatic over a field by Larson–Sweedler). -/
 theorem isFactorizable_and_bijective :
     IsFactorizable k (rMatrix k H) ∧
       ∀ (D : HopfAlgCat.{u} k) (e : DrinfeldDouble k H ≅ D) (R : D ⊗[k] D),
@@ -65,6 +70,12 @@ theorem isFactorizable_and_bijective :
             (e.hom.toBialgHom : DrinfeldDouble k H →ₗ[k] D) (rMatrix k H) →
         Function.Bijective fun φ : Module.Dual k D =>
           TensorProduct.lid k D (φ.rTensor D (TensorProduct.comm k D D R * R)) := sorry
+
+end CommRing
+
+section Field
+
+variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
 
 /-- The representations of `D(H)` are, as a braided category, the centre of those of `H` formed
 by right half-braidings: `V ↦ (V|_H, γ)` with `γ_X (x ⊗ v) = ∑ eⁱ v ⊗ eᵢ x` is a braided
@@ -118,5 +129,7 @@ theorem exists_isRibbonElement_iff :
           ∀ h : H, HopfAlgebra.antipode k (HopfAlgebra.antipode k h) =
             l * hitRight k (β.toLinearMap ∘ₗ HopfAlgebra.antipode k)
               (hitLeft k β.toLinearMap h) * (↑l⁻¹ : H)) := sorry
+
+end Field
 
 end Hopf.DrinfeldDouble

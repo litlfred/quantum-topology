@@ -29,7 +29,8 @@ namespace Hopf
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 noncomputable instance instCoalgebra : Coalgebra k (Carrier k H) where
   comul := comul k H
@@ -58,23 +59,24 @@ theorem antipode_def : HopfAlgebra.antipode k (A := Carrier k H) = antipode k H 
 
 end DrinfeldDouble
 
-/-- The Drinfeld double (quantum double) `D(H)` of a finite-dimensional Hopf algebra `H` over a
-field `k`: the Hopf algebra on `H* ⊗ H`, for the dual `H* = Hopf.Dual k H`, in which `f ⊗ h` is
-the product of the form `f` and the element `h`, forms and elements multiply among themselves
-as in `H*` and in `H`, and `h f = ∑ ⟨f₁, h₁⟩ ⟨f₃, S⁻¹ h₃⟩ f₂ h₂`. Its product is
-`Hopf.DrinfeldDouble.mul`, with unit `1 ⊗ 1`; its coproduct, counit and antipode are
-`Hopf.DrinfeldDouble.comul`, `Hopf.DrinfeldDouble.counit` and `Hopf.DrinfeldDouble.antipode`,
-those of `H` and of the dual with the opposite coproduct.
+/-- The Drinfeld double (quantum double) `D(H)` of a finitely generated free Hopf algebra `H`
+with bijective antipode over a commutative ring `k`: the Hopf algebra on `H* ⊗ H`, for the dual
+`H* = Hopf.Dual k H`, in which `f ⊗ h` is the product of the form `f` and the element `h`, forms
+and elements multiply among themselves as in `H*` and in `H`, and
+`h f = ∑ ⟨f₁, h₁⟩ ⟨f₃, S⁻¹ h₃⟩ f₂ h₂`. Its product is `Hopf.DrinfeldDouble.mul`, with unit `1 ⊗ 1`;
+its coproduct, counit and antipode are `Hopf.DrinfeldDouble.comul`, `Hopf.DrinfeldDouble.counit`
+and `Hopf.DrinfeldDouble.antipode`, those of `H` and of the dual with the opposite coproduct.
 
 See more: egno-tensor-categories p.182
-Convention: elements are written in the order `f h`, form before element, on `H* ⊗ H`; the source writes them in the order `h f`, on `H ⊗ H*`, and presents the same algebra by generators and relations. -/
-noncomputable abbrev DrinfeldDouble (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H]
-    [FiniteDimensional k H] : HopfAlgCat k :=
+Convention: elements are written in the order `f h`, form before element, on `H* ⊗ H`; the source writes them in the order `h f`, on `H ⊗ H*`, and presents the same algebra by generators and relations. Over a commutative ring, bijectivity of the antipode is assumed via `HasBijectiveAntipode` (automatic over a field by Larson–Sweedler). -/
+noncomputable abbrev DrinfeldDouble (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H]
+    [Module.Free k H] [Module.Finite k H] [DrinfeldDouble.HasBijectiveAntipode k H] : HopfAlgCat k :=
   HopfAlgCat.of k (DrinfeldDouble.Carrier k H)
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The canonical R-matrix of the Drinfeld double: `R = ∑ (1 ⊗ eᵢ) ⊗ (eⁱ ⊗ 1)` for any basis
 `eᵢ` of `H` with dual basis `eⁱ`. It is the image of the canonical element of `H ⊗ H*`, the

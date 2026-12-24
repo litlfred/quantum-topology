@@ -61,14 +61,19 @@ deriving instance AddCommGroup for Carrier k H
 
 end AddCommGroup
 
+/-- Typeclass witnessing that the antipode of a Hopf algebra `H` over `k` is bijective.
+Over a field, every finite-dimensional Hopf algebra satisfies this automatically by the
+Larson–Sweedler theorem (`HopfAlgebra.antipode_bijective`). -/
+class HasBijectiveAntipode (k H : Type*) [CommSemiring k] [Semiring H] [HopfAlgebra k H] : Prop where
+  bijective : Function.Bijective (HopfAlgebra.antipode k (A := H))
+
+instance instHasBijectiveAntipodeOfFiniteDimensional (k H : Type*) [Field k] [Ring H]
+    [HopfAlgebra k H] [FiniteDimensional k H] : HasBijectiveAntipode k H :=
+  ⟨antipode_bijective k H⟩
+
 noncomputable section Structure
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
-
-/-- The inverse `S⁻¹` of the antipode of a finite-dimensional Hopf algebra over a field, as a
-linear map; the antipode is bijective by the Larson–Sweedler theorem. -/
-def antipodeInv : H →ₗ[k] H :=
-  (LinearEquiv.ofBijective (HopfAlgebra.antipode k) (antipode_bijective k H)).symm.toLinearMap
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H]
 
 /-- The inclusion `f ↦ f ⊗ 1` of the dual into the Drinfeld double, as a linear map. -/
 def inl : Dual k H →ₗ[k] Carrier k H :=
@@ -79,9 +84,14 @@ unit of the dual, the counit of `H`. -/
 def inr : H →ₗ[k] Carrier k H :=
   TensorProduct.mk k (Dual k H) H 1
 
+/-- The inverse `S⁻¹` of a bijective antipode, as a linear map. -/
+def antipodeInv [HasBijectiveAntipode k H] : H →ₗ[k] H :=
+  (LinearEquiv.ofBijective (HopfAlgebra.antipode k)
+    (HasBijectiveAntipode.bijective (k := k) (H := H))).symm.toLinearMap
+
 /-- The two-sided translation of linear forms: `translate k H a c f` is the form
 `y ↦ f (S⁻¹ c * y * a)`. -/
-def translate : H →ₗ[k] H →ₗ[k] Module.End k (Dual k H) :=
+def translate [HasBijectiveAntipode k H] : H →ₗ[k] H →ₗ[k] Module.End k (Dual k H) :=
   LinearMap.mk₂ k
     (fun a c => (Dual.linearEquiv k H).symm.toLinearMap ∘ₗ
       (LinearMap.mulLeft k (antipodeInv k H c) ∘ₗ LinearMap.mulRight k a).dualMap ∘ₗ
@@ -98,14 +108,14 @@ def translate : H →ₗ[k] H →ₗ[k] Module.End k (Dual k H) :=
 /-- The action of `H` on `H* ⊗ H` that gives the products `(1 ⊗ h) (g ⊗ x)` in the Drinfeld
 double: `act k H h (g ⊗ x) = ∑ g (S⁻¹ h₃ * · * h₁) ⊗ (h₂ * x)`, where `∑ h₁ ⊗ h₂ ⊗ h₃` is the
 iterated coproduct of `h`. -/
-def act : H →ₗ[k] Module.End k (Carrier k H) :=
+def act [HasBijectiveAntipode k H] : H →ₗ[k] Module.End k (Carrier k H) :=
   TensorProduct.homTensorHomMap (RingHom.id k) (Dual k H) H (Dual k H) H ∘ₗ
     TensorProduct.map (TensorProduct.lift (translate k H)) (LinearMap.mul k H) ∘ₗ
     (TensorProduct.assoc k H H H).symm.toLinearMap ∘ₗ
     (TensorProduct.comm k H H).toLinearMap.lTensor H ∘ₗ
     (Coalgebra.comul (R := k) (A := H)).lTensor H ∘ₗ Coalgebra.comul
 
-/-- The product of the Drinfeld double of a finite-dimensional Hopf algebra `H`, as a bilinear
+/-- The product of the Drinfeld double of a Hopf algebra `H` with bijective antipode, as a bilinear
 map: `(f ⊗ h) (g ⊗ x) = ∑ (f * g (S⁻¹ h₃ * · * h₁)) ⊗ (h₂ * x)`, where `∑ h₁ ⊗ h₂ ⊗ h₃` is the
 iterated coproduct of `h`, `S⁻¹` is the inverse of the antipode, and the product of forms is
 the convolution product of the dual. So forms and elements multiply among themselves as in `H*`
@@ -114,7 +124,7 @@ which is the commutation relation `h g = ∑ ⟨g₁, h₁⟩ ⟨g₃, S⁻¹ h�
 
 See more: egno-tensor-categories p.182
 Convention: in the commutation relation `g₁ ⊗ g₂ ⊗ g₃` is the iterated coproduct of the form `g` in the dual with the opposite coproduct, so `⟨g₁, a⟩ ⟨g₂, b⟩ ⟨g₃, c⟩ = g (c * b * a)`. -/
-def mul : Carrier k H →ₗ[k] Carrier k H →ₗ[k] Carrier k H :=
+def mul [HasBijectiveAntipode k H] : Carrier k H →ₗ[k] Carrier k H →ₗ[k] Carrier k H :=
   LinearMap.mul' k (Module.End k (Carrier k H)) ∘ₗ
     TensorProduct.map (LinearMap.rTensorHom H ∘ₗ LinearMap.mul k (Dual k H)) (act k H)
 
@@ -124,7 +134,8 @@ the coproduct of the tensor product of coalgebras, the dual carrying the opposit
 coproduct.
 
 See more: egno-tensor-categories p.182 -/
-def comul : Carrier k H →ₗ[k] Carrier k H ⊗[k] Carrier k H :=
+def comul [Module.Free k H] [Module.Finite k H] :
+    Carrier k H →ₗ[k] Carrier k H ⊗[k] Carrier k H :=
   (TensorProduct.tensorTensorTensorComm k (Dual k H) (Dual k H) H H).toLinearMap ∘ₗ
     TensorProduct.map
       ((TensorProduct.comm k (Dual k H) (Dual k H)).toLinearMap ∘ₗ Dual.comul k H)
@@ -144,7 +155,7 @@ the double. It reverses products, restricts to the antipode of `H`, and on the d
 
 See more: egno-tensor-categories p.182
 See more: egno-tensor-categories p.181 -/
-def antipode : Carrier k H →ₗ[k] Carrier k H :=
+def antipode [HasBijectiveAntipode k H] : Carrier k H →ₗ[k] Carrier k H :=
   TensorProduct.lift (mul k H) ∘ₗ
     (TensorProduct.comm k (Carrier k H) (Carrier k H)).toLinearMap ∘ₗ
     TensorProduct.map

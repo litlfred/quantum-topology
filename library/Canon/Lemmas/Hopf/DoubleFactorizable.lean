@@ -5,6 +5,7 @@ factorizable.
 import Canon.Lemmas.Hopf.DoubleRMatrix
 import Canon.Hopf.Ribbon
 import Canon.Lemmas.Hopf.Contraction
+import Mathlib.RingTheory.OrzechProperty
 
 /-!
 # The Drinfeld double is factorizable
@@ -101,7 +102,8 @@ end Outer
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The multiplication map `h ⊗ f ↦ (1 ⊗ h) (f ⊗ 1)` from `H ⊗ H⋆` to the Drinfeld double. -/
 def mulInrInl : H ⊗[k] Dual k H →ₗ[k] Carrier k H :=
@@ -153,27 +155,28 @@ theorem mulInrInl_surjective : Function.Surjective (mulInrInl k H) := by
   exact fun z => h3 z
 
 /-- The products `(1 ⊗ h) (f ⊗ 1)` give a linear isomorphism from `H ⊗ H⋆` to the Drinfeld
-double. -/
+double, by Vasconcelos's theorem (`OrzechProperty`) over any commutative ring. -/
 theorem mulInrInl_bijective : Function.Bijective (mulInrInl k H) := by
-  have hfin : Module.finrank k (H ⊗[k] Dual k H) = Module.finrank k (DrinfeldDouble k H) := by
-    change _ = Module.finrank k (Dual k H ⊗[k] H)
-    rw [Module.finrank_tensorProduct, Module.finrank_tensorProduct, mul_comm]
-  exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mpr
-    (mulInrInl_surjective k H), mulInrInl_surjective k H⟩
+  let e : Carrier k H ≃ₗ[k] H ⊗[k] Dual k H := TensorProduct.comm k (Dual k H) H
+  have hsurj : Function.Surjective (e.toLinearMap ∘ₗ mulInrInl k H) :=
+    e.surjective.comp (mulInrInl_surjective k H)
+  have hinj : Function.Injective (e.toLinearMap ∘ₗ mulInrInl k H) :=
+    OrzechProperty.injective_of_surjective_endomorphism _ hsurj
+  exact ⟨Function.Injective.of_comp (f := e) hinj, mulInrInl_surjective k H⟩
 
-/-- The Drinfeld double of a finite-dimensional Hopf algebra is factorizable: its canonical
-R-matrix `R` is a universal R-matrix and the Drinfeld–Reshetikhin map `f ↦ (id ⊗ f) (R₂₁ R)`
-is bijective. -/
+/-- The Drinfeld double of a finitely generated free Hopf algebra with bijective antipode is
+factorizable: its canonical R-matrix `R` is a universal R-matrix and the Drinfeld–Reshetikhin map
+`f ↦ (id ⊗ f) (R₂₁ R)` is bijective. -/
 theorem isFactorizable_rMatrix : IsFactorizable k (rMatrix k H) := by
   classical
   refine ⟨isUniversalRMatrix_rMatrix k H, ?_⟩
-  have b := Module.finBasis k H
-  let e : Module.Basis (Fin (Module.finrank k H)) k (Dual k H) :=
+  have b := Module.Free.chooseBasis k H
+  let e : Module.Basis (Module.Free.ChooseBasisIndex k H) k (Dual k H) :=
     b.dualBasis.map (Dual.linearEquiv k H).symm
   have he : ∀ i, e i = (Dual.linearEquiv k H).symm (b.coord i) := fun i => by simp [e]
-  let B₁ : Module.Basis (Fin (Module.finrank k H) × Fin (Module.finrank k H)) k
+  let B₁ : Module.Basis (Module.Free.ChooseBasisIndex k H × Module.Free.ChooseBasisIndex k H) k
       (DrinfeldDouble k H) := e.tensorProduct b
-  let B₂ : Module.Basis (Fin (Module.finrank k H) × Fin (Module.finrank k H)) k
+  let B₂ : Module.Basis (Module.Free.ChooseBasisIndex k H × Module.Free.ChooseBasisIndex k H) k
       (DrinfeldDouble k H) :=
     (b.tensorProduct e).map (LinearEquiv.ofBijective (mulInrInl k H) (mulInrInl_bijective k H))
   have hB₁ : ∀ i j, B₁ (i, j) = (e i ⊗ₜ[k] b j : Dual k H ⊗[k] H) := fun i j =>

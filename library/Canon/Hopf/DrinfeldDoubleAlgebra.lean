@@ -26,13 +26,15 @@ namespace Hopf
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [HasBijectiveAntipode k H]
 
 theorem antipodeInv_antipode (x : H) : antipodeInv k H (HopfAlgebra.antipode k x) = x :=
-  (LinearEquiv.ofBijective (HopfAlgebra.antipode k) (antipode_bijective k H)).symm_apply_apply x
+  (LinearEquiv.ofBijective (HopfAlgebra.antipode k)
+    (HasBijectiveAntipode.bijective (k := k) (H := H))).symm_apply_apply x
 
 theorem antipode_antipodeInv (x : H) : HopfAlgebra.antipode k (antipodeInv k H x) = x :=
-  (LinearEquiv.ofBijective (HopfAlgebra.antipode k) (antipode_bijective k H)).apply_symm_apply x
+  (LinearEquiv.ofBijective (HopfAlgebra.antipode k)
+    (HasBijectiveAntipode.bijective (k := k) (H := H))).apply_symm_apply x
 
 /-- The two-sided translation of the double is the two-sided translate of linear forms. -/
 theorem translate_eq (a c : H) (f : Dual k H) :

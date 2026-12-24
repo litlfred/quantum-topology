@@ -25,7 +25,10 @@ namespace Hopf.DrinfeldDouble
 
 open CategoryTheory MonoidalCategory MonoidalOpposite
 
-variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+section CommRing
+
+variable (k H : Type u) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The structure maps make the double a Hopf algebra with universal R-matrix `R`.
 
@@ -102,6 +105,12 @@ theorem isFactorizable_and_bijective_proved :
   funext f
   exact (congrArg (fun Z => TensorProduct.lid k D (f.rTensor D Z)) (hQ _)).trans (hc _ f)
 
+end CommRing
+
+section Field
+
+variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+
 /-- The representations of the double are the centre of right half-braidings.
 
 Route: the source refers to Proposition 8.3.8, that the double is quasitriangular
@@ -172,5 +181,7 @@ theorem exists_isRibbonElement_iff_proved :
     exact h3 h
   · rintro ⟨l, β, hl, h1, h2, h3⟩
     exact ⟨l, β, hl, h1, h2, fun h => by rw [← hinv l hl]; exact h3 h⟩
+
+end Field
 
 end Hopf.DrinfeldDouble
