@@ -33,7 +33,7 @@ open CategoryTheory CategoryTheory.Bicategory CategoryTheory.Idempotents
 
 namespace KacMoody
 
-/-- **Brundan's isomorphism theorem.**  Let `k` be a field, `C` a Cartan datum on `I` with
+/-- **Brundan's isomorphism theorem.**  Let `k` be a commutative ring, `C` a Cartan datum on `I` with
 Cartan matrix `a i j` and pairing `i · j`, and let `X` be an abelian group of weights with simple
 roots `α i` and simple coroots `h i`, so that `⟨h i, α j⟩ = a i j`.  Let `Q i j` be polynomials in
 `u = X 0` and `v = X 1` with `Q i i = 0` and `Q i j (u, v) = Q j i (v, u)`, such that for `i ≠ j`
@@ -54,12 +54,12 @@ Since `Φ` is bijective and compatible with all the operations, its inverse carr
 defining relation of `U` to an equality that holds in `A`.
 
 Catalogue: qt-thm-newst-083
-Convention: the 2-categories are taken without formal direct sums and shifts; a linear isomorphism of these that keeps degrees induces one of the graded additive 2-categories obtained by adjoining them; equality with a generator is heterogeneous equality; the simple roots and coroots pair to the Cartan matrix.
+Convention: over any commutative ring (matching Brundan 2016); the 2-categories are taken without formal direct sums and shifts; a linear isomorphism of these that keeps degrees induces one of the graded additive 2-categories obtained by adjoining them; equality with a generator is heterogeneous equality; the simple roots and coroots pair to the Cartan matrix.
 First proved or stated (we believe): Brundan (2016), On the definition of Kac-Moody 2-category. -/
 theorem exists_strictPseudofunctor_bijective
     {I : Type u} {X : Type v} [AddCommGroup X] (C : QuantumGroup.CartanDatum I)
     (α : I → X) (h : I → X →+ ℤ) (hα : ∀ i j, h i (α j) = C.cartan i j)
-    (k : Type w) [Field k] (Q : I → I → MvPolynomial (Fin 2) k)
+    (k : Type w) [CommRing k] (Q : I → I → MvPolynomial (Fin 2) k)
     (hQ₀ : ∀ i, Q i i = 0)
     (hQsymm : ∀ i j, Q i j = MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (Q j i))
     (hQ : ∀ i j, i ≠ j →
