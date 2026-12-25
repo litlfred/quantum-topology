@@ -109,15 +109,17 @@ theorem eq_zero_of_bracket_eq_zero_drinfeldLattice_proved (C : CartanDatum I) (t
     (DrinfeldLattice.apply_list_of_apply_monomial ψ fun κ => ?_) hv
   · rw [← lattice_eq_drinfeldLattice]
     exact hw
-  · have h := hcartan (Finsupp.onFinset Finset.univ κ fun i _ => Finset.mem_univ i)
+  · let κ' := Finsupp.onFinset Finset.univ κ fun i _ => Finset.mem_univ i
+    have h := hcartan κ'
     rw [cartanMonomial_eq_smul, smul_comm, hψ, Finsupp.sum_fintype _ _ fun _ => rfl] at h
-    have hq : (∏ i : I, (C.d i : ℚ) ^ κ i) ≠ 0 :=
+    have hq : (∏ i : I, (C.d i : ℚ) ^ κ' i) ≠ 0 :=
       Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ (Nat.cast_ne_zero.2 (C.d_pos i).ne')
     obtain ⟨u, hu⟩ := (IsUnit.mk0 _ hq).map (algebraMap ℚ k)
     rw [map_prod] at hu
     simp only [map_pow, map_natCast] at hu
     have h' := congrArg ((↑u⁻¹ : k) * ·) h
-    rwa [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
+    rw [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
+    exact h'
 
 end Export
 
