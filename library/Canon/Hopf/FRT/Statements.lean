@@ -11,9 +11,9 @@ import Mathlib.RingTheory.TensorProduct.Maps
 /-!
 # The FRT bialgebra of an arbitrary endomorphism: statement
 
-For a finite-dimensional space with a basis and any endomorphism of its tensor square, the FRT
-algebra of the matrix in the product basis has a unique comultiplication and counit with the
-comatrix values on the generators, and they make it a bialgebra.
+For a free module of finite rank over a commutative ring with a basis and any endomorphism of its
+tensor square, the FRT algebra of the matrix in the product basis has a unique comultiplication and
+counit with the comatrix values on the generators, and they make it a bialgebra.
 -/
 
 open scoped TensorProduct
@@ -22,7 +22,7 @@ universe u
 
 namespace FRTBialgebra
 
-variable {k : Type u} [Field k] {n : ℕ} {V : Type u} [AddCommGroup V] [Module k V]
+variable {k : Type u} [CommRing k] {n : ℕ} {V : Type u} [AddCommGroup V] [Module k V]
 
 /-- Let `R` be any endomorphism of `V ⊗ V`, with matrix `M` in the product of a basis of `V` with
 itself. There are unique algebra homomorphisms `Δ` and `ε` on `FRTBialgebra M` with
@@ -31,6 +31,7 @@ structure, so that with the product they make the algebra a bialgebra.
 
 First proved or stated (we believe): Faddeev, Reshetikhin, Takhtajan (1989), Quantization of Lie groups and Lie algebras.
 See more: douglas-quantum-traces-sl p.48
+Convention: over any commutative ring, where the source works over a field.
 Catalogue: qt-thm-w-frt-bialgebra-of-an-arbitrary-r-matrix -/
 theorem existsUnique_comul_counit (b : Module.Basis (Fin n) k V)
     (R : Module.End k (V ⊗[k] V)) :

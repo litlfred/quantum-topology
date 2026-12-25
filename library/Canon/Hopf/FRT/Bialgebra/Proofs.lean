@@ -21,7 +21,7 @@ universe u
 
 namespace FRTBialgebra
 
-variable {k : Type u} [Field k]
+variable {k : Type u} [CommRing k]
 
 /-- The FRT bialgebra of an invertible solution has exactly one coquasitriangular form with the
 given values on the generators.

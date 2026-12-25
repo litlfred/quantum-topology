@@ -18,7 +18,7 @@ universe u
 
 namespace FRTBialgebra
 
-variable {k : Type u} [Field k] {n : ℕ} {V : Type u} [AddCommGroup V] [Module k V]
+variable {k : Type u} [CommRing k] {n : ℕ} {V : Type u} [AddCommGroup V] [Module k V]
 
 /-- The comultiplication and the counit of the FRT algebra of any endomorphism exist, are unique
 and satisfy the bialgebra axioms.

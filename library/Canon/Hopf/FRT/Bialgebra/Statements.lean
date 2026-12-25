@@ -21,7 +21,7 @@ universe u
 
 namespace FRTBialgebra
 
-variable {k : Type u} [Field k]
+variable {k : Type u} [CommRing k]
 
 /-- For an invertible solution `R` of the quantum Yang–Baxter equation on `kⁿ ⊗ kⁿ`, with matrix
 `M` in the standard basis, the bialgebra `FRTBialgebra M` has exactly one coquasitriangular form
@@ -29,6 +29,7 @@ variable {k : Type u} [Field k]
 
 First proved or stated (we believe): Majid (1990), Quasitriangular Hopf algebras and Yang–Baxter equations; Larson, Towber (1991), Two dual classes of bialgebras related to the concepts of "quantum group" and "quantum Lie algebra".
 See more: korinman-stated-skein-survey p.9
+Convention: over any commutative ring, where the source works over a field.
 Catalogue: qt-thm-w-the-frt-bialgebra-of-an-invertible-yangbaxter-so -/
 theorem existsUnique_isCoquasitriangular {n : ℕ} (hn : 1 ≤ n)
     (R : Module.End k ((Fin n → k) ⊗[k] (Fin n → k))) (hR : IsUnit R)
