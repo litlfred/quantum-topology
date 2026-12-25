@@ -24,7 +24,7 @@ attribute [local instance 2000] chartedSpaceSelf
 
 namespace StandardForms.AssociatorIndependence
 
-variable {K : Type*} [Field K] [CharZero K] {Φ Φ' : CompletedChordAlgebra K (Fin 3)} {k : ℕ}
+variable {K : Type*} [CommRing K] [Algebra ℚ K] {Φ Φ' : CompletedChordAlgebra K (Fin 3)} {k : ℕ}
 
 /-- Two group-like associators give the same integral on a diagram of a framed link. -/
 theorem combinatorialIntegral_eq (hΦ : IsAssociator K Φ) (hg : IsGroupLike Φ)

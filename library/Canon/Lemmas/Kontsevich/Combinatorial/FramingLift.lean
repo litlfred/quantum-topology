@@ -54,9 +54,9 @@ namespace Kontsevich.ParenthesizedDiagram
 
 variable {k : ℕ} (D : ParenthesizedDiagram k)
 
-/-- Over a field of characteristic zero two series with coproduct equal to their square, without
+/-- Over a commutative `ℚ`-algebra two series with coproduct equal to their square, without
 term of degree one, give the same integral when their integrals agree without framing. -/
-theorem combinatorialIntegral_eq_of_toReduced_eq {K : Type*} [Field K] [CharZero K]
+theorem combinatorialIntegral_eq_of_toReduced_eq {K : Type*} [CommRing K] [Algebra ℚ K]
     {Φ Φ' : CompletedChordAlgebra K (Fin 3)}
     (h0 : component (ChordAlgebra.degreePart K (Fin 3)) 0 Φ = 1)
     (h1 : component (ChordAlgebra.degreePart K (Fin 3)) 1 Φ = 0) (hΦ : IsComulSquare K Φ)

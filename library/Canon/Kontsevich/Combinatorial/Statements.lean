@@ -42,7 +42,8 @@ theorem normalizedCombinatorialIntegral_invariant {K : Type*} [Field K] [CharZer
         ∃ D : ParenthesizedDiagram k, D.Presents L := by
   sorry
 
-/-- **Associator independence of the combinatorial Kontsevich integral.**  Any two associators
+/-- **Associator independence of the combinatorial Kontsevich integral.**  Over any commutative
+`ℚ`-algebra (in particular, any field of characteristic zero), any two associators
 give every framed oriented link `L` the same combinatorial integral.  The link has decomposed
 diagrams, and for any two of them, `D` and `D'`, the values `Z_Φ(D)` and `Z_Φ'(D')` agree when `D`
 and `D'` have equally many maxima on every component, in particular on one and the same diagram;
@@ -52,8 +53,8 @@ Catalogue: qt-thm-w-associator-independence-of-the-combinatorial-kon
 
 First proved or stated (we believe): Le, Murakami (1996), The universal Vassiliev-Kontsevich invariant for framed oriented links.
 See more: cdm-vassiliev-book p.315
-Convention: without normalisation the value depends on the numbers of maxima of the diagram, for every single associator, so two diagrams are compared when these agree. -/
-theorem combinatorialIntegral_associator_independent {K : Type*} [Field K] [CharZero K]
+Convention: over any commutative `ℚ`-algebra (`[CommRing K] [Algebra ℚ K]`), covering every field of characteristic zero; without normalisation the value depends on the numbers of maxima of the diagram, for every single associator, so two diagrams are compared when these agree. -/
+theorem combinatorialIntegral_associator_independent {K : Type*} [CommRing K] [Algebra ℚ K]
     (Φ Φ' : StrandChord.CompletedChordAlgebra K (Fin 3))
     (hΦ : StrandChord.IsAssociator K Φ) (hΦ' : StrandChord.IsAssociator K Φ') (k : ℕ)
     (L : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k) :

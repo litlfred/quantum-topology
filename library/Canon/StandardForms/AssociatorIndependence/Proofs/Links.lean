@@ -16,7 +16,7 @@ namespace StandardForms.AssociatorIndependence
 
 /-- Two associators give every framed link the same integral and the same normalised integrals.
 The framing lift applies as an associator has no term of degree one. -/
-theorem link_integrals_eq {K : Type*} [Field K] [CharZero K]
+theorem link_integrals_eq {K : Type*} [CommRing K] [Algebra ℚ K]
     {Φ Φ' : CompletedChordAlgebra K (Fin 3)} (hΦ : IsGroupLikeAssociator K Φ)
     (hΦ' : IsGroupLikeAssociator K Φ') (k : ℕ)
     (L : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k) :

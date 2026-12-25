@@ -67,7 +67,7 @@ end Ring
 
 section Field
 
-variable {K : Type*} [Field K] [CharZero K] {k : ℕ} {D D' : ParenthesizedDiagram k}
+variable {K : Type*} [CommRing K] [Algebra ℚ K] {k : ℕ} {D D' : ParenthesizedDiagram k}
   {L L' : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k}
   {Φ Φ' : CompletedChordAlgebra K (Fin 3)}
 

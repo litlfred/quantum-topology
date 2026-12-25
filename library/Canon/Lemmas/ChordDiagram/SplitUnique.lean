@@ -24,7 +24,7 @@ noncomputable section
 
 namespace ChordDiagram
 
-variable {K : Type*} [Field K] [CharZero K] {k : ℕ}
+variable {K : Type*} [CommRing K] [Algebra ℚ K] {k : ℕ}
 
 /-- Two series of chord diagrams with coproducts `G ⊗ G` that begin with the diagram without
 chords are equal when their unframed parts are equal and, for every circle, the coefficients in
@@ -40,9 +40,10 @@ theorem Space.Completed.eq_of_toReduced_eq_of_comul (G G' : Space.Completed K k)
       onlyOn K c (fun _ => (1 : K)) (G' 1 : Space K k))
     (hred : Space.Completed.toReduced K k G = Space.Completed.toReduced K k G') : G = G' := by
   obtain ⟨e, he⟩ : ∃ e : Fin k → Space.Completed K 1, ∀ c n, (e c n : Space K 1) =
-      (onlyOn K c (fun _ => (1 : K)) (G 1 : Space K k) ^ n / (n.factorial : K)) •
+      (algebraMap ℚ K (n.factorial : ℚ)⁻¹ * onlyOn K c (fun _ => (1 : K)) (G 1 : Space K k) ^ n) •
         (-Space.of K (OnCircles.mk ![[0, 0]] (by decide))) ^ n :=
-    ⟨fun c n => ⟨(onlyOn K c (fun _ => (1 : K)) (G 1 : Space K k) ^ n / (n.factorial : K)) •
+    ⟨fun c n => ⟨(algebraMap ℚ K (n.factorial : ℚ)⁻¹ *
+          onlyOn K c (fun _ => (1 : K)) (G 1 : Space K k) ^ n) •
         (-Space.of K (OnCircles.mk ![[0, 0]] (by decide))) ^ n, by
       rw [neg_pow]
       refine Submodule.smul_mem _ _ ?_
@@ -52,14 +53,15 @@ theorem Space.Completed.eq_of_toReduced_eq_of_comul (G G' : Space.Completed K k)
       · rw [h, neg_one_mul]
         exact neg_mem (Space.theta_pow_mem_degree K n)⟩, fun _ _ => rfl⟩
   have hunit : ∀ c, IsUnit (e c) := fun c => Space.Completed.isUnit_of_apply_zero _ (by
-    rw [he, pow_zero, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_smul])
+    rw [he, pow_zero, pow_zero, Nat.factorial_zero, Nat.cast_one, inv_one, map_one, one_mul,
+      one_smul])
   have hfold : (List.finRange k).foldr
       (fun c y => Space.Completed.connectedSum c (e c) y) G =
       (List.finRange k).foldr (fun c y => Space.Completed.connectedSum c (e c) y) G' := by
     funext n
     apply Subtype.ext
-    rw [← deframe_apply_of_comul G h0 hG _ (fun _ => rfl) e he n,
-      ← deframe_apply_of_comul G' h0' hG' _ (fun c => (hself c).symm) e he n,
+    rw [← deframe_apply_of_comul_of_algebra G h0 hG _ (fun _ => rfl) e he n,
+      ← deframe_apply_of_comul_of_algebra G' h0' hG' _ (fun c => (hself c).symm) e he n,
       ← unframedSection_toReduced, ← unframedSection_toReduced]
     exact congrArg (fun z : ChordDiagram.Completed K k => unframedSection K k (z n : ReducedSpace K k))
       hred

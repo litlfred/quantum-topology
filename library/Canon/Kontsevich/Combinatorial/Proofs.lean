@@ -74,7 +74,7 @@ normalised integral depends on the framed link alone
 same for both associators, so the integrals agree with them once the numbers of maxima do
 (`combinatorialIntegral_eq_of_numMaxima`).  A diagram exists by
 `Kontsevich.ParenthesizedDiagram.exists_presents`. -/
-theorem combinatorialIntegral_associator_independent_proved {K : Type*} [Field K] [CharZero K]
+theorem combinatorialIntegral_associator_independent_proved {K : Type*} [CommRing K] [Algebra ℚ K]
     (Φ Φ' : StrandChord.CompletedChordAlgebra K (Fin 3))
     (hΦ : StrandChord.IsAssociator K Φ) (hΦ' : StrandChord.IsAssociator K Φ') (k : ℕ)
     (L : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k) :

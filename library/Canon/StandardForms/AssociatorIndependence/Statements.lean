@@ -18,7 +18,8 @@ open scoped Manifold
 namespace StandardForms.AssociatorIndependence
 
 /-- **Associator independence of the combinatorial Kontsevich integral.**  For two associators
-`Φ`, `Φ'` over a field of characteristic zero there is, for every bracketed word of signs `w`, an
+`Φ`, `Φ'` over a commutative `ℚ`-algebra (in particular, any field of characteristic zero) there
+is, for every bracketed word of signs `w`, an
 invertible `F w` in the completed algebra on `|w|` strands, `1` for the empty word, such that
 `Z_Φ'(T) = F u · Z_Φ(T) · (F v)⁻¹` for every decomposed diagram of every tangle from `u` to `v`.
 For every framed oriented link `L` there is a diagram, and on each diagram of `L` the two
@@ -29,8 +30,8 @@ diagrams of `L`.
 Catalogue: qt-thm-w-std-associator-independence-of-the-combinatorial-kon
 
 See more: cdm-vassiliev-book p.315
-Convention: associators are non-degenerate (deleting a strand gives 1), as in the book (p.311), else the statement, as we formalise it, fails in Lean: twisting each strand by a two-chord exponential changes only Z; tangles are decomposed blackboard diagrams; ν is the hump's value; one ν⁻¹ per component differs, as we read it, from the pages' ν^{s_i}. -/
-theorem tangleIntegral_associator_conjugate {K : Type*} [Field K] [CharZero K]
+Convention: over any commutative `ℚ`-algebra (`[CommRing K] [Algebra ℚ K]`), covering every field of characteristic zero; associators are non-degenerate (deleting a strand gives 1), as in the book (p.311), else the statement, as we formalise it, fails in Lean: twisting each strand by a two-chord exponential changes only Z; tangles are decomposed blackboard diagrams; ν is the hump's value; one ν⁻¹ per component differs, as we read it, from the pages' ν^{s_i}. -/
+theorem tangleIntegral_associator_conjugate {K : Type*} [CommRing K] [Algebra ℚ K]
     (Φ Φ' : CompletedChordAlgebra K (Fin 3)) (hΦ : IsGroupLikeAssociator K Φ)
     (hΦ' : IsGroupLikeAssociator K Φ') :
     ∃ F : (w : NonAssocWord Bool) → (CompletedChordAlgebra K (Fin (NonAssocWord.length w)))ˣ,

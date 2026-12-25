@@ -122,9 +122,9 @@ theorem toReduced_normalizedCombinatorialIntegral
       (humpValue_apply_zero h0))]
 
 /-- **The normalised integral is determined by its unframed image and the self-writhes**: two
-diagrams, with two series as above over a field of characteristic zero, have the same normalised
+diagrams, with two series as above over a commutative `ℚ`-algebra, have the same normalised
 integral when these data agree. -/
-theorem normalizedCombinatorialIntegral_eq_of_toReduced_eq {K : Type*} [Field K] [CharZero K]
+theorem normalizedCombinatorialIntegral_eq_of_toReduced_eq {K : Type*} [CommRing K] [Algebra ℚ K]
     (D' : ParenthesizedDiagram k) {Φ Φ' : CompletedChordAlgebra K (Fin 3)}
     (h0 : component (ChordAlgebra.degreePart K (Fin 3)) 0 Φ = 1)
     (h1 : component (ChordAlgebra.degreePart K (Fin 3)) 1 Φ = 0) (hΦ : IsComulSquare K Φ)

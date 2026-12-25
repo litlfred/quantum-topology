@@ -41,10 +41,10 @@ theorem toReduced_normalizedCombinatorialIntegral_eq {R : Type*} [CommRing R] [A
   rw [D.toReduced_normalizedCombinatorialIntegral h0, D.toReduced_normalizedCombinatorialIntegral h0',
     hD, hν]
 
-/-- **Transfer to fields of characteristic zero.**  Two diagrams with the same self-writhes,
+/-- **Transfer to commutative `ℚ`-algebras.**  Two diagrams with the same self-writhes,
 whose unframed normalised integrals do not depend on the associator over `K` and agree over `ℂ`
 for every associator, have the same normalised integral over `K`. -/
-theorem normalizedCombinatorialIntegral_eq_of_complex {K : Type*} [Field K] [CharZero K]
+theorem normalizedCombinatorialIntegral_eq_of_complex {K : Type*} [CommRing K] [Algebra ℚ K]
     (D' : ParenthesizedDiagram k) {Φ : CompletedChordAlgebra K (Fin 3)} (hA : IsAssociator K Φ)
     (h1 : component (ChordAlgebra.degreePart K (Fin 3)) 1 Φ = 0) (hΦ : IsComulSquare K Φ)
     (hw : ∀ c, D.selfWrithe c = D'.selfWrithe c)

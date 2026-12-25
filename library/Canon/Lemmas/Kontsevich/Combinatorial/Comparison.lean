@@ -31,7 +31,7 @@ variable {k : ℕ} {D : ParenthesizedDiagram k}
 /-- **Associator independence.**  Over a field of characteristic zero two associators with
 coproduct equal to their square and without term of degree one give the same integral and the
 same normalised integral. -/
-theorem Presents.combinatorialIntegral_eq {K : Type*} [Field K] [CharZero K]
+theorem Presents.combinatorialIntegral_eq {K : Type*} [CommRing K] [Algebra ℚ K]
     {L : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k} (hD : D.Presents L)
     {Φ Φ' : CompletedChordAlgebra K (Fin 3)}
     (hΦ : IsAssociator K Φ) (h1 : component (ChordAlgebra.degreePart K (Fin 3)) 1 Φ = 0)
@@ -58,7 +58,7 @@ theorem Presents.normalized_eq_framedLinkIntegral
 
 /-- **Invariance.**  Over a field of characteristic zero two diagrams of isotopic framed links
 with the same framings have the same normalised integral. -/
-theorem Presents.normalized_eq_of_isotopicB {K : Type*} [Field K] [CharZero K]
+theorem Presents.normalized_eq_of_isotopicB {K : Type*} [CommRing K] [Algebra ℚ K]
     {D' : ParenthesizedDiagram k} {L L' : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k}
     (hD : D.Presents L) (hD' : D'.Presents L') (hiso : L.toLink.IsotopicB L'.toLink)
     (hfr : L.framing = L'.framing) {Φ : CompletedChordAlgebra K (Fin 3)} (hΦ : IsAssociator K Φ)

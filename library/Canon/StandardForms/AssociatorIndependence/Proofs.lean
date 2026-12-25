@@ -54,7 +54,7 @@ on the building blocks, this product is carried down level by level
 (`TangleDiagram.map_levels`), every circle being cut outside the level.  For links the integral
 of tangles is not used: the two integrals agree without framing and have the same degree-one
 term, as an associator has none (`link_integrals_eq`). -/
-theorem tangleIntegral_associator_conjugate_proved {K : Type*} [Field K] [CharZero K]
+theorem tangleIntegral_associator_conjugate_proved {K : Type*} [CommRing K] [Algebra ℚ K]
     (Φ Φ' : CompletedChordAlgebra K (Fin 3)) (hΦ : IsGroupLikeAssociator K Φ)
     (hΦ' : IsGroupLikeAssociator K Φ') :
     ∃ F : (w : NonAssocWord Bool) → (CompletedChordAlgebra K (Fin (NonAssocWord.length w)))ˣ,
