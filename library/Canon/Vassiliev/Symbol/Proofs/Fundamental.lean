@@ -57,8 +57,8 @@ on every strand, is invariant under the Markov moves up to isolated chords, and 
 sums over marked words start with the chord diagrams of the words
 (`Braid.MarkedWord.exists_markovFunction`). (3) The sources work over the real and over the
 complex numbers; the proof holds over every field of characteristic zero. -/
-theorem exists_linearEquiv_unframedWeightSystem_isSymbol_proved (F : Type*) [Field F]
-    [CharZero F] :
+theorem exists_linearEquiv_unframedWeightSystem_isSymbol_proved (F : Type*) [CommRing F]
+    [Algebra ℚ F] :
     (∃ e : ↥(invariantsOfOrderLE F 1 0) ≃ₗ[F] ↥(ChordDiagram.unframedWeightSystem F 0),
       ∀ (v : ↥(invariantsOfOrderLE F 1 0)) (D : {D : ChordDiagram.OnCircles 1 // D.order = 0}),
         IsSymbolAt v.1 D.1 ((e v).1 D)) ∧

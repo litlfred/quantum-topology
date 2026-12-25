@@ -32,10 +32,11 @@ theorem isSymbolAt_zero_of_hasIsolatedChord (R : Type*) [CommRing R] (n : ℕ)
     (hv : v ∈ invariantsOfOrderLE R 1 n) (D : ChordDiagram.OnCircles 1) (hn : D.order = n)
     (hD : D.HasIsolatedChord) : IsSymbolAt v D 0 := sorry
 
-/-- **The fundamental theorem on Vassiliev invariants** (Vassiliev, Kontsevich). Over a field `F`
-of characteristic zero, in particular over the real and over the complex numbers, the symbol
-identifies the quotient of the space `V_n` of `F`-valued Vassiliev knot invariants of order at most
-`n` by the subspace `V_(n-1)` with the space of `F`-valued unframed weight systems of order `n`.
+/-- **The fundamental theorem on Vassiliev invariants** (Vassiliev, Kontsevich). Over a commutative
+`ℚ`-algebra `F`, in particular over any field of characteristic zero such as the real or complex
+numbers, the symbol identifies the quotient of the module `V_n` of `F`-valued Vassiliev knot
+invariants of order at most `n` by the submodule `V_(n-1)` with the module of `F`-valued unframed
+weight systems of order `n`.
 Precisely: there is a linear isomorphism of `V_0` onto the unframed weight systems of order `0`
 that sends every invariant `v` to the function whose value at each chord diagram `D` without
 chords is the value of the symbol of `v` at `D` (here `V_(-1)` is zero), and for every `n` there
@@ -46,10 +47,10 @@ value of the extension of `v` on every singular knot with chord diagram `D`. So 
 every invariant is an unframed weight system, and every unframed weight system is the symbol of
 an invariant.
 
-Convention: the ground field is any field of characteristic zero; this covers the real numbers of Bar-Natan's Theorem 1, the field of its first part, and the complex numbers of CDM 4.2.1.
+Convention: over any commutative `ℚ`-algebra (`[CommRing F] [Algebra ℚ F]`), covering every field of characteristic zero including the real numbers of Bar-Natan's Theorem 1 and the complex numbers of CDM 4.2.1.
 Catalogue: qt-thm-fundamental-theorem-on-vassiliev-invariants
 First proved or stated (we believe): Vassiliev (1990), Cohomology of knot spaces; Kontsevich (1993), Vassiliev's knot invariants. -/
-theorem exists_linearEquiv_unframedWeightSystem_isSymbol (F : Type*) [Field F] [CharZero F] :
+theorem exists_linearEquiv_unframedWeightSystem_isSymbol (F : Type*) [CommRing F] [Algebra ℚ F] :
     (∃ e : ↥(invariantsOfOrderLE F 1 0) ≃ₗ[F] ↥(ChordDiagram.unframedWeightSystem F 0),
       ∀ (v : ↥(invariantsOfOrderLE F 1 0)) (D : {D : ChordDiagram.OnCircles 1 // D.order = 0}),
         IsSymbolAt v.1 D.1 ((e v).1 D)) ∧

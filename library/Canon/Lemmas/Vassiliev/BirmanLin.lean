@@ -63,7 +63,7 @@ the diagrams of a knot `K`, and suppose that the alternating sum of `Pf` over th
 from a planar code by changing the crossings of the subsets of a set of `k` crossings is divisible
 by the `k`-th power of the variable.  Then the coefficient of degree `n` of `S` is a Vassiliev
 invariant of order at most `n`. -/
-theorem isVassilievOfOrderLE_coeff_of_cube {F : Type*} [Field F] [CharZero F]
+theorem isVassilievOfOrderLE_coeff_of_cube {F : Type*} [CommRing F] [Algebra ℚ F]
     (Pf : (Σ D : PD, D.Orientation) → PowerSeries ℚ)
     (S : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1 → PowerSeries ℚ)
     (hS : ∀ (K : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1) (D : PD) (o : D.Orientation),
@@ -142,7 +142,7 @@ theorem homflySkein_expExpansion_jones :
 /-- **Birman–Lin for the Jones polynomial.** The expansion of the Jones polynomial at `t = e ^ h`
 is a power series `S K` attached to the knot `K`, and its coefficient of degree `n` is a Vassiliev
 invariant of order at most `n`. -/
-theorem exists_isVassilievOfOrderLE_coeff_jones (F : Type*) [Field F] [CharZero F] :
+theorem exists_isVassilievOfOrderLE_coeff_jones (F : Type*) [CommRing F] [Algebra ℚ F] :
     ∃ S : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1 → PowerSeries ℚ,
       (∀ (K : Link (𝓡 3) (EuclideanSpace ℝ (Fin 3)) 1) (D : PD) (o : D.Orientation),
         D.IsDiagramOf o K → expExpansion (1 / 2) (jones D o) = S K) ∧
@@ -163,7 +163,7 @@ theorem exists_isVassilievOfOrderLE_coeff_jones (F : Type*) [Field F] [CharZero 
 relations of the HOMFLY polynomial with the parameters `a = e ^ (N h)` and `z = e ^ h - e ^ (-h)`
 in the rational power series defines a power series `S K` for every knot `K`, and the coefficient
 of degree `n` of `S` is a Vassiliev invariant of order at most `n`. -/
-theorem exists_isVassilievOfOrderLE_coeff_of_isHomflyPT (F : Type*) [Field F] [CharZero F]
+theorem exists_isVassilievOfOrderLE_coeff_of_isHomflyPT (F : Type*) [CommRing F] [Algebra ℚ F]
     (N : ℤ) {P : (Σ D : PD, D.Orientation) → PowerSeries ℚ}
     (hP : IsHomflyPT (Units.map (expExpansion 1 : ℤ[T;T⁻¹] →* PowerSeries ℚ) (isUnit_T N).unit)
       (expExpansion 1 (T 1 - T (-1))) P) :
@@ -184,7 +184,7 @@ theorem exists_isVassilievOfOrderLE_coeff_of_isHomflyPT (F : Type*) [Field F] [C
 diagrams that is a Dubrovnik polynomial with the parameters `a = e ^ (N h)` and
 `z = e ^ h - e ^ (-h)` in the rational power series defines a power series `S K` for every knot
 `K`, and the coefficient of degree `n` of `S` is a Vassiliev invariant of order at most `n`. -/
-theorem exists_isVassilievOfOrderLE_coeff_of_isDubrovnikF (F : Type*) [Field F] [CharZero F]
+theorem exists_isVassilievOfOrderLE_coeff_of_isDubrovnikF (F : Type*) [CommRing F] [Algebra ℚ F]
     (N : ℤ) {Dk : (Σ D : PD, D.Orientation) → PowerSeries ℚ}
     (hD : IsDubrovnikF (Units.map (expExpansion 1 : ℤ[T;T⁻¹] →* PowerSeries ℚ) (isUnit_T N).unit)
       (expExpansion 1 (T 1 - T (-1))) Dk) :
@@ -302,7 +302,7 @@ HOMFLY polynomial and of the Dubrovnik form of Kauffman's invariant of regular i
 the rational power series, for all parameters `a`, `z` such that `a - a⁻¹` is a multiple of `z`,
 then the coefficients of the expansions of the Jones, HOMFLY and Kauffman polynomials of knots are
 Vassiliev invariants. -/
-theorem exists_isVassilievOfOrderLE_coeff_of_exists (F : Type*) [Field F] [CharZero F]
+theorem exists_isVassilievOfOrderLE_coeff_of_exists (F : Type*) [CommRing F] [Algebra ℚ F]
     (hH : ∀ (a : (PowerSeries ℚ)ˣ) (z δ : PowerSeries ℚ),
       z * δ = (a : PowerSeries ℚ) - ((a⁻¹ : (PowerSeries ℚ)ˣ) : PowerSeries ℚ) →
       ∃ P : (Σ D : PD, D.Orientation) → PowerSeries ℚ, IsHomflyPT a z P)
