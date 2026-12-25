@@ -30,7 +30,7 @@ trace; the pivotal structure is not strict, so the left-duality pairings come fr
 isomorphism, cyclicity of the trace from its naturality and the reduction of traces over tensor
 products from its monoidality; that the unit object survives in the quotient is proved from the
 invertibility of its dimension (`IsAdditiveSpherical.dim_tensorUnit_ne_zero`). -/
-theorem exists_tensorIdeal_quotient_isNonDegenerate_proved (k : Type w) [Field k] (C : Type u)
+theorem exists_tensorIdeal_quotient_isNonDegenerate_proved (k : Type w) [CommRing k] (C : Type u)
     [Category.{v} C] [MonoidalCategory C] [RigidCategory C] [PivotalCategoryB C]
     [Preadditive C] [Linear k C] [MonoidalPreadditive C] [MonoidalLinear k C]
     [IsAdditiveSpherical k C] :

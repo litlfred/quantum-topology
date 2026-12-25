@@ -29,7 +29,7 @@ variable.
 
 See more: teleman-five-lectures-tft p.33
 Convention: the field is arbitrary, where the source works over the complex numbers. Only a linear category with a bilinear monoidal structure is asked: no direct sums, kernels or exactness conditions, which some authors add. -/
-structure LinearMonoidalCat (k : Type w) [Field k] where
+structure LinearMonoidalCat (k : Type w) [CommRing k] where
   /-- The type of objects. -/
   carrier : Type u
   /-- Morphisms, identities and composition. -/
@@ -47,7 +47,7 @@ structure LinearMonoidalCat (k : Type w) [Field k] where
 
 namespace LinearMonoidalCat
 
-variable {k : Type w} [Field k]
+variable {k : Type w} [CommRing k]
 
 instance instCoeSort : CoeSort (LinearMonoidalCat.{w, v, u} k) (Type u) :=
   ⟨carrier⟩

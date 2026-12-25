@@ -19,7 +19,7 @@ open MonoidalCategory
 
 namespace TensorIdeal
 
-variable {k : Type w} [Field k] {C : Type u} [Category.{v} C] [Preadditive C]
+variable {k : Type w} [CommRing k] {C : Type u} [Category.{v} C] [Preadditive C]
   [Linear k C] [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear k C]
   (I : TensorIdeal k C)
 

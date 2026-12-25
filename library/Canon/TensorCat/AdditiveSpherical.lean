@@ -24,7 +24,7 @@ endomorphisms of the unit object and every morphism space is finite-dimensional.
 
 See more: barrett-westbury-pl-invariants p.6
 Convention: the ground field is a parameter `k` with `k → End (𝟙_ C)` bijective, instead of the ring `End (𝟙_ C)` itself; the pivotal structure need not be strict; the source's finite generation of the Hom groups, which, as we formalise it, fails in Lean over a field of characteristic zero, is read as their finite dimension over `k`. -/
-class IsAdditiveSpherical (k : Type w) [Field k] (C : Type u) [Category.{v} C]
+class IsAdditiveSpherical (k : Type w) [CommRing k] (C : Type u) [Category.{v} C]
     [MonoidalCategory C] [RightRigidCategory C] [PivotalCategoryB C] [Preadditive C] [Linear k C]
     [MonoidalPreadditive C] [MonoidalLinear k C] : Prop extends IsSpherical C where
   /-- The scalars are exactly the endomorphisms of the unit object. -/

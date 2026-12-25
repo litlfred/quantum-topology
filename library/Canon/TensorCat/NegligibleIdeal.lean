@@ -37,7 +37,7 @@ namespace TensorIdeal
 
 section OfTrace
 
-variable {k : Type w} [Field k] {C : Type u} [Category.{v} C] [Preadditive C] [Linear k C]
+variable {k : Type w} [CommRing k] {C : Type u} [Category.{v} C] [Preadditive C] [Linear k C]
   [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear k C]
   {M : Type w'} [AddCommGroup M] [Module k M]
 
@@ -103,7 +103,7 @@ end OfTrace
 
 section Bot
 
-variable {k : Type w} [Field k] {C : Type u} [Category.{v} C] [Preadditive C] [Linear k C]
+variable {k : Type w} [CommRing k] {C : Type u} [Category.{v} C] [Preadditive C] [Linear k C]
   [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear k C]
 
 /-- The zero tensor ideal: its only members are the zero morphisms. -/
@@ -132,7 +132,7 @@ Convention: when the negligible morphisms do not form a tensor ideal, the zero i
 
 See more: etingof-ostrik-semisimplification p.4
 See more: barrett-westbury-pl-invariants p.7 -/
-noncomputable def negligible (k : Type w) [Field k] (C : Type u) [Category.{v} C]
+noncomputable def negligible (k : Type w) [CommRing k] (C : Type u) [Category.{v} C]
     [Preadditive C] [Linear k C] [MonoidalCategory C] [MonoidalPreadditive C]
     [MonoidalLinear k C] [RightRigidCategory C] [PivotalCategoryB C] : TensorIdeal k C :=
   if h : ∃ J : TensorIdeal k C, ∀ (X Y : C) (f : X ⟶ Y),
