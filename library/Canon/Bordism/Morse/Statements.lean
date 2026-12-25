@@ -54,8 +54,9 @@ namespace BordismB
   - the map `Z Σ` of every cobordism `Σ` corresponds to `U_Σ`.
 
 Catalogue: qt-prop-a-two-dimensional-topological-field-theory-is-equivalent-to
-First proved or stated (we believe): Dijkgraaf (1989), A geometrical approach to two-dimensional conformal field theory [original statement]; Sawin (1995), Direct sum decompositions and indecomposable TQFT's [Morse-theoretic proof]; Moore, Segal (2006), D-branes and K-theory in 2D topological field theory [Morse-theoretic proof]. -/
-theorem morseOperator_eq_and_exists_tqft (k : Type u) (C : Type u) [Field k] [CommRing C]
+First proved or stated (we believe): Dijkgraaf (1989), A geometrical approach to two-dimensional conformal field theory [original statement]; Sawin (1995), Direct sum decompositions and indecomposable TQFT's [Morse-theoretic proof]; Moore, Segal (2006), D-branes and K-theory in 2D topological field theory [Morse-theoretic proof].
+Convention: over any commutative ring, where the sources work over a field. -/
+theorem morseOperator_eq_and_exists_tqft (k : Type u) (C : Type u) [CommRing k] [CommRing C]
     [Algebra k C] [Coalgebra k C] [FrobeniusAlgebra k C] :
     (∀ {S₀ S₁ : ClosedOrientedManifold 1} (W : BordismB S₀ S₁) {p q : ℕ}
         (oin : Fin p ≃ ConnectedComponents S₀.carrier)

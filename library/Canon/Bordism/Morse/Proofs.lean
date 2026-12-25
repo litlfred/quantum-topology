@@ -48,7 +48,7 @@ on the function nor on the slicing (`BordismB.morseOperator_eq_morseOperator`), 
 is `BordismB.stateSumTQFT`, with the reindexing of tensor factors along the orderings of the
 components as identification (`BordismB.reindex_symm_comp_stateSumUnitEquiv`,
 `BordismB.reindex_symm_comp_stateSumTensorEquiv`). -/
-theorem morseOperator_eq_and_exists_tqft_proved (k : Type u) (C : Type u) [Field k] [CommRing C]
+theorem morseOperator_eq_and_exists_tqft_proved (k : Type u) (C : Type u) [CommRing k] [CommRing C]
     [Algebra k C] [Coalgebra k C] [FrobeniusAlgebra k C] :
     (∀ {S₀ S₁ : ClosedOrientedManifold 1} (W : BordismB S₀ S₁) {p q : ℕ}
         (oin : Fin p ≃ ConnectedComponents S₀.carrier)
