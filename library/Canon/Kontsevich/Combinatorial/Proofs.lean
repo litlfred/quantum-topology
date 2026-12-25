@@ -47,7 +47,7 @@ zero (`Kontsevich.ParenthesizedDiagram.normalizedCombinatorialIntegral_eq_of_com
 coproduct and the self-writhes give back the framed value
 (`Kontsevich.ParenthesizedDiagram.normalizedCombinatorialIntegral_eq_of_toReduced_eq`).  A diagram
 exists by `Kontsevich.ParenthesizedDiagram.exists_presents`.  Evenness is not used. -/
-theorem normalizedCombinatorialIntegral_invariant_proved {K : Type*} [Field K] [CharZero K]
+theorem normalizedCombinatorialIntegral_invariant_proved {K : Type*} [CommRing K] [Algebra ℚ K]
     (φ : GradedCompletion (FreeAlgebra.gradedPart K (Fin 2)))
     (hφ : Associator.IsDrinfeldSeries φ) (_heven : Associator.IsEven φ) (k : ℕ) :
     (∀ (D D' : ParenthesizedDiagram k)
@@ -74,7 +74,7 @@ normalised integral depends on the framed link alone
 same for both associators, so the integrals agree with them once the numbers of maxima do
 (`combinatorialIntegral_eq_of_numMaxima`).  A diagram exists by
 `Kontsevich.ParenthesizedDiagram.exists_presents`. -/
-theorem combinatorialIntegral_associator_independent_proved {K : Type*} [Field K] [CharZero K]
+theorem combinatorialIntegral_associator_independent_proved {K : Type*} [CommRing K] [Algebra ℚ K]
     (Φ Φ' : StrandChord.CompletedChordAlgebra K (Fin 3))
     (hΦ : StrandChord.IsAssociator K Φ) (hΦ' : StrandChord.IsAssociator K Φ') (k : ℕ)
     (L : Knot.IntFramedLink (𝓡 3) (EuclideanSpace ℝ (Fin 3)) k) :

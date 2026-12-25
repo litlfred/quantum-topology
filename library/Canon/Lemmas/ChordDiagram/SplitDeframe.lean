@@ -3,6 +3,7 @@ The deframing operator written through the coproduct, and its values on group-li
 -/
 import Canon.Lemmas.ChordDiagram.IsolateSum
 import Canon.Lemmas.ChordDiagram.Completion
+import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # The deframing of a group-like series
@@ -415,6 +416,89 @@ theorem deframe_apply_of_comul {K : Type*} [Field K] [CharZero K] (G : Space.Com
     fun c m => (onlyOn_pow_apply_of_comul G h0 hG c (hx c) t m).trans (he c m).symm
   have key : ∀ (l : List (Fin k)) (m : ℕ), deframeOn K l (G m : Space K k)
       = (l.foldr (fun c y => Space.Completed.connectedSum c (e c) y) G m : Space K k) := by
+    intro l
+    induction l with
+    | nil => exact fun m => rfl
+    | cons c l ih =>
+      intro m
+      rw [List.foldr_cons, Space.Completed.connectedSum_apply, deframeOn, LinearMap.comp_apply,
+        LinearMap.comp_apply, hG, map_sum, map_sum]
+      refine sum_congr rfl fun p _ => ?_
+      rw [TensorProduct.map_tmul, TensorProduct.lift.tmul, hval, ih]
+  rw [deframe_eq_deframeOn, key]
+
+/-- On the term of degree `m` of a group-like series over a commutative `ℚ`-algebra, the map that
+sees only the chords on the circle `c` takes the value `(m! : ℚ)⁻¹ * x ^ m` times `t ^ m`, where
+`x` is the coefficient of the chord on `c` in degree one. -/
+theorem onlyOn_pow_apply_of_comul_of_algebra {R : Type*} [CommRing R] [Algebra ℚ R] {A : Type*}
+    [CommRing A] [Algebra R A] (G : Space.Completed R k)
+    (h0 : (G 0 : Space R k) = Space.ofWords R fun _ => [])
+    (hG : ∀ n, comul R k (G n : Space R k)
+      = ∑ p ∈ antidiagonal n, (G p.1 : Space R k) ⊗ₜ[R] (G p.2 : Space R k))
+    (c : Fin k) {x : R} (hx : onlyOn R c (fun _ => (1 : R)) (G 1 : Space R k) = x) (t : A)
+    (m : ℕ) :
+    onlyOn R c (fun j => t ^ j) (G m : Space R k) =
+      (algebraMap ℚ R (m.factorial : ℚ)⁻¹ * x ^ m) • t ^ m := by
+  induction m with
+  | zero =>
+    rw [h0, onlyOn_ofWords R c _ (fun d a ha => absurd ha List.not_mem_nil), onlyWords,
+      if_pos fun d _ => rfl, pow_zero, pow_zero, Nat.factorial_zero, Nat.cast_one, inv_one,
+      map_one, one_mul, one_smul]
+    exact pow_zero t
+  | succ m ih =>
+    have h := mul'_map_onlyOn_comul R c t (G (m + 1) : Space R k)
+    rw [hG, map_sum, map_sum, Finset.sum_eq_single (1, m)] at h
+    · rw [TensorProduct.map_tmul, LinearMap.mul'_apply, ih,
+        onlyOn_congr_of_mem_degree R c (g' := fun _ => t) (if_pos rfl) (G 1).2, onlyOn_const,
+        LinearMap.comp_apply, hx, LinearMap.smulRight_apply, LinearMap.id_apply,
+        onlyOn_congr_of_mem_degree R c (g := fun j => (j : R) • t ^ j)
+          (g' := fun j => ((m + 1 : ℕ) : R) • t ^ j) rfl (G (m + 1)).2,
+        onlyOn_smul, LinearMap.smul_apply, smul_mul_smul_comm, ← pow_succ'] at h
+      have hinv : algebraMap ℚ R ((m + 1 : ℕ) : ℚ)⁻¹ * ((m + 1 : ℕ) : R) = 1 := by
+        rw [← map_natCast (algebraMap ℚ R), ← map_mul,
+          inv_mul_cancel₀ (Nat.cast_ne_zero.mpr m.succ_ne_zero), map_one]
+      calc
+        onlyOn R c (fun j => t ^ j) (G (m + 1) : Space R k)
+            = (algebraMap ℚ R ((m + 1 : ℕ) : ℚ)⁻¹ * ((m + 1 : ℕ) : R)) •
+                onlyOn R c (fun j => t ^ j) (G (m + 1) : Space R k) := by rw [hinv, one_smul]
+        _ = algebraMap ℚ R ((m + 1 : ℕ) : ℚ)⁻¹ •
+              (((m + 1 : ℕ) : R) • onlyOn R c (fun j => t ^ j) (G (m + 1) : Space R k)) :=
+          mul_smul _ _ _
+        _ = algebraMap ℚ R ((m + 1 : ℕ) : ℚ)⁻¹ •
+              ((x * (algebraMap ℚ R (m.factorial : ℚ)⁻¹ * x ^ m)) • t ^ (m + 1)) := by rw [← h]
+        _ = (algebraMap ℚ R ((m + 1 : ℕ) : ℚ)⁻¹ *
+              (x * (algebraMap ℚ R (m.factorial : ℚ)⁻¹ * x ^ m))) • t ^ (m + 1) := smul_smul _ _ _
+        _ = (algebraMap ℚ R ((m + 1).factorial : ℚ)⁻¹ * x ^ (m + 1)) • t ^ (m + 1) := by
+          congr 1
+          rw [Nat.factorial_succ, Nat.cast_mul, mul_inv, map_mul, pow_succ']
+          ring
+    · rintro ⟨p, q⟩ hp hne
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
+      have hp1 : p ≠ 1 := fun h1 => hne (Prod.ext h1 (by simp only at hp ⊢; omega))
+      have h0' : onlyOn R c (fun j => if j = 1 then t else 0) (G p : Space R k) = 0 :=
+        onlyOn_eq_zero_of_mem_degree R c (g := fun j => if j = 1 then t else 0)
+          (by exact if_neg hp1) (G p).2
+      rw [TensorProduct.map_tmul, LinearMap.mul'_apply, h0', zero_mul]
+    · intro hh
+      exact absurd (Finset.HasAntidiagonal.mem_antidiagonal.mpr (Nat.add_comm 1 m)) hh
+
+/-- **The deframing of a group-like series over a commutative `ℚ`-algebra.** -/
+theorem deframe_apply_of_comul_of_algebra {R : Type*} [CommRing R] [Algebra ℚ R]
+    (G : Space.Completed R k)
+    (h0 : (G 0 : Space R k) = Space.ofWords R fun _ => [])
+    (hG : ∀ n, comul R k (G n : Space R k)
+      = ∑ p ∈ antidiagonal n, (G p.1 : Space R k) ⊗ₜ[R] (G p.2 : Space R k))
+    (x : Fin k → R) (hx : ∀ c, onlyOn R c (fun _ => (1 : R)) (G 1 : Space R k) = x c)
+    (e : Fin k → Space.Completed R 1)
+    (he : ∀ c n, (e c n : Space R 1) = (algebraMap ℚ R (n.factorial : ℚ)⁻¹ * x c ^ n) •
+      (-Space.of R (OnCircles.mk ![[0, 0]] (by decide))) ^ n) (n : ℕ) :
+    deframe R k (G n) = ((List.finRange k).foldr
+      (fun c y => Space.Completed.connectedSum c (e c) y) G n : Space R k) := by
+  set t : Space R 1 := -Space.of R (OnCircles.mk ![[0, 0]] (by decide)) with ht
+  have hval : ∀ c m, onlyOn R c (fun j => t ^ j) (G m : Space R k) = (e c m : Space R 1) :=
+    fun c m => (onlyOn_pow_apply_of_comul_of_algebra G h0 hG c (hx c) t m).trans (he c m).symm
+  have key : ∀ (l : List (Fin k)) (m : ℕ), deframeOn R l (G m : Space R k)
+      = (l.foldr (fun c y => Space.Completed.connectedSum c (e c) y) G m : Space R k) := by
     intro l
     induction l with
     | nil => exact fun m => rfl
