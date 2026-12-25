@@ -47,7 +47,7 @@ zero (`Kontsevich.ParenthesizedDiagram.normalizedCombinatorialIntegral_eq_of_com
 coproduct and the self-writhes give back the framed value
 (`Kontsevich.ParenthesizedDiagram.normalizedCombinatorialIntegral_eq_of_toReduced_eq`).  A diagram
 exists by `Kontsevich.ParenthesizedDiagram.exists_presents`.  Evenness is not used. -/
-theorem normalizedCombinatorialIntegral_invariant_proved {K : Type*} [CommRing K] [Algebra ℚ K]
+theorem normalizedCombinatorialIntegral_invariant_proved {K : Type*} [Field K] [CharZero K]
     (φ : GradedCompletion (FreeAlgebra.gradedPart K (Fin 2)))
     (hφ : Associator.IsDrinfeldSeries φ) (_heven : Associator.IsEven φ) (k : ℕ) :
     (∀ (D D' : ParenthesizedDiagram k)
