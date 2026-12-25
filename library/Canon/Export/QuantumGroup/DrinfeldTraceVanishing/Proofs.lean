@@ -45,9 +45,8 @@ theorem mem_defectLayer {p : ℕ} {x : UhB k C t} (hx : x ∈ drinfeldLattice k 
 
 end Translation
 
-variable {I : Type*} [Fintype I] [DecidableEq I] {k : Type*} [Field k] [CharZero k] [Algebra ℚ k]
+variable {I : Type*} [Fintype I] [DecidableEq I] {k : Type*} [CommRing k] [Algebra ℚ k]
 
-omit [CharZero k] in
 /-- The product over all indices of the powers of `d_i H_i` is a scalar times that of the powers
 of `H_i`. -/
 theorem cartanMonomial_eq_smul (C : CartanDatum I) (t : k⟦X⟧) (κ : I →₀ ℕ) :
@@ -111,10 +110,14 @@ theorem eq_zero_of_bracket_eq_zero_drinfeldLattice_proved (C : CartanDatum I) (t
   · rw [← lattice_eq_drinfeldLattice]
     exact hw
   · have h := hcartan (Finsupp.onFinset Finset.univ κ fun i _ => Finset.mem_univ i)
-    rw [cartanMonomial_eq_smul, smul_comm, hψ, mul_eq_zero,
-      Finsupp.sum_fintype _ _ fun _ => rfl] at h
-    refine h.resolve_left (Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ ?_)
-    exact Nat.cast_ne_zero.2 (C.d_pos i).ne'
+    rw [cartanMonomial_eq_smul, smul_comm, hψ, Finsupp.sum_fintype _ _ fun _ => rfl] at h
+    have hq : (∏ i : I, (C.d i : ℚ) ^ κ i) ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ (Nat.cast_ne_zero.2 (C.d_pos i).ne')
+    obtain ⟨u, hu⟩ := (IsUnit.mk0 _ hq).map (algebraMap ℚ k)
+    rw [map_prod] at hu
+    simp only [map_pow, map_natCast] at hu
+    have h' := congrArg (u.inv * ·) h
+    rwa [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
 
 end Export
 

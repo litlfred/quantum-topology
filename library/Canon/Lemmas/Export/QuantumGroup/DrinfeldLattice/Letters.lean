@@ -385,7 +385,7 @@ end Criterion
 /-- **Vanishing criterion** in the h-adic quantum group of an invertible Cartan matrix, for maps
 with the values of the iterated coproducts on the generators. -/
 theorem uhB_eq_zero_of_kills_brackets {I : Type*} [Fintype I] [DecidableEq I] {k : Type*}
-    [Field k] [CharZero k] [Algebra ℚ k] {C : CartanDatum I} {t : k⟦X⟧}
+    [CommRing k] [Algebra ℚ k] {C : CartanDatum I} {t : k⟦X⟧}
     [IsAdicComplete (Ideal.span {(X : k⟦X⟧)}) (UhB k C t)]
     (hdet : C.cartan.det ≠ 0)
     {Δ : ∀ n, UhB k C t →ₐ[k⟦X⟧] Power k (UhB k C t) n}
@@ -411,7 +411,9 @@ theorem uhB_eq_zero_of_kills_brackets {I : Type*} [Fintype I] [DecidableEq I] {k
     (fun r i => ?_) (fun r => ?_) ψ hψ h0 hbr hcont (fun l => ?_) hv
   · rw [H_mul_bracketWord_sub, map_intCast, Int.cast_smul_eq_zsmul]
   · obtain ⟨j, hj⟩ := exists_weight_ne_zero hdet r
-    exact ⟨j, Int.cast_ne_zero.2 hj⟩
+    exact ⟨j, by
+      simpa [map_intCast] using
+        (IsUnit.mk0 (weight C r j : ℚ) (Int.cast_ne_zero.2 hj)).map (algebraMap ℚ k)⟩
   · rw [scaled_eq, List.length_map, word, List.map_map]
     exact hcartan l
 

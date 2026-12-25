@@ -13,7 +13,7 @@ namespace Export
 
 open QuantumGroup PowerSeries
 
-variable {I : Type*} [Fintype I] [DecidableEq I] {k : Type*} [Field k] [CharZero k] [Algebra ℚ k]
+variable {I : Type*} [Fintype I] [DecidableEq I] {k : Type*} [CommRing k] [Algebra ℚ k]
 
 /-- A functional on `U_h(𝔤)` with values in `k`, linear over `k`, that vanishes on `h U'` for
 Drinfeld's lattice `U'`, on every `z` with `h z = ab - ba` for `a`, `b` in `U'`, on some layer of
@@ -21,7 +21,7 @@ the defect filtration of `U'`, and on every `h ^ |κ|` times the Cartan monomial
 vanishes on `U'`.
 
 Catalogue: qt-thm-w-export-eq-zero-of-bracket-eq-zero
-Convention: `det A ≠ 0`, without which the criterion is false (affine types: an invariant form of nonzero loop degree); characteristic zero, as the formal quantum group needs; `q = e^{t h}` for any series `t`; the Cartan monomial is in the `d i • H i`, so it is a nonzero scalar times that in the `H i`. -/
+Convention: `det A ≠ 0`, without which the criterion is false (affine types: an invariant form of nonzero loop degree); `k` is a `ℚ`-algebra, as the formal quantum group needs; `q = e^{t h}` for any series `t`; the Cartan monomial is in the `d i • H i`, so it is a unit scalar times that in the `H i`. -/
 theorem eq_zero_of_bracket_eq_zero_drinfeldLattice (C : CartanDatum I) (t : k⟦X⟧)
     (hA : C.cartan.det ≠ 0) (ψ : UhB k C t →+ k)
     (hψ : ∀ (c : k) (x : UhB k C t), ψ ((PowerSeries.C c : k⟦X⟧) • x) = c * ψ x)

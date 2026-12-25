@@ -14,15 +14,15 @@ namespace Export
 
 open QuantumGroup
 
-/-- Weyl modules of dominant highest weight are finite-dimensional in finite type.
+/-- Weyl modules of dominant highest weight are finitely generated in finite type.
 
 Route: finiteness of the lattice `U_A v_x`, `Tilting.WeylModule.IntegralForm.finite`, through the
 canonical basis, and base change, `Export.finite_weylModule`. The theorem
 `finiteDimensional_weylModule` spans the lattice by monomials in characteristic zero; here the
-library's finiteness of the integral form covers every field. -/
+library's finiteness of the integral form covers every commutative ring. -/
 theorem finiteDimensional_weylModule_proved {I : Type*} [Fintype I] (C : CartanDatum I)
-    (hC : C.IsFiniteType) (k : Type*) [Field k] (ζ : kˣ) (x : I → ℤ) (hx : C.IsDominant x) :
-    FiniteDimensional k (Tilting.WeylModule C k ζ x) :=
+    (hC : C.IsFiniteType) (k : Type*) [CommRing k] (ζ : kˣ) (x : I → ℤ) (hx : C.IsDominant x) :
+    Module.Finite k (Tilting.WeylModule C k ζ x) :=
   finite_weylModule hC k ζ hx
 
 end Export

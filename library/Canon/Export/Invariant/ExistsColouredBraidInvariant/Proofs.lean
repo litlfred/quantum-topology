@@ -11,17 +11,18 @@ namespace Export
 
 open QuantumGroup
 
-/-- For a Cartan datum of finite type, a field of characteristic zero and a nonzero parameter with
-an `L`-th root, every braid with a colouring by dominant weights constant on its components has a
-coloured invariant.
+/-- For a Cartan datum of finite type, a commutative ring and a unit parameter with an `L`-th root,
+every braid with a colouring by dominant weights constant on its components has a coloured
+invariant.
 
 Route: the crossing of the finitely many Weyl modules that occur is the image of a crossing over
 `ℤ[T, T⁻¹]`, where it is compared with the braiding over a field. So it gives a braid action
 (`Export.exists_braidHom_weylCrossing`) that is the same for all reduced words of the longest
 element (`Export.weylCrossing_eq_of_isLongestWord`), and the trace exists
-(`Export.exists_isBraidQuantumTrace`). Departure: the characteristic of the field is not used. -/
+(`Export.exists_isBraidQuantumTrace`). Departure: neither field structure nor characteristic zero is
+used. -/
 theorem exists_isColouredBraidInvariant_proved {I : Type} [Fintype I] [DecidableEq I]
-    (C : CartanDatum I) (hC : C.IsFiniteType) {k : Type} [Field k] [CharZero k] (ζ s : kˣ)
+    (C : CartanDatum I) (hC : C.IsFiniteType) {k : Type} [CommRing k] (ζ s : kˣ)
     (hs : s ^ C.formDenominator = ζ) {J : Type} (l : J → I → ℤ)
     (hl : ∀ j i, 0 ≤ l j i) {n : ℕ} (β : Braid.BraidGroup n) (colour : Fin n → J)
     (hcolour : ∀ p, colour (Braid.BraidGroup.toPerm n β p) = colour p) :
