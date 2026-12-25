@@ -29,7 +29,10 @@ namespace Hopf.DrinfeldDouble
 
 universe u
 
-variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+section CommRing
+
+variable (k H : Type u) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The inclusion `h ↦ 1 ⊗ h` of `H` in its Drinfeld double, a morphism of bialgebras.
 
@@ -48,6 +51,12 @@ the Hopf subalgebra `H*cop`.
 See more: egno-tensor-categories p.182 -/
 noncomputable def dualInclusion : Module.Dual k H →ₗ[k] DrinfeldDouble k H :=
   inl k H ∘ₗ (Dual.linearEquiv k H).symm.toLinearMap
+
+end CommRing
+
+section Field
+
+variable (k H : Type u) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
 
 /-- The monad `T(X) = D(H) ⊗_H X` of the adjunction between induction and restriction along the
 inclusion, on finite-dimensional representations of `H`: `D(H)` is a right `H`-module through the
@@ -80,5 +89,7 @@ See more: egno-tensor-categories p.216 -/
 @[instance_reducible]
 noncomputable def fdRepBraidedCategory : BraidedCategory (FDRep k (DrinfeldDouble k H)) :=
   FDRep.braidedCategory (isUniversalRMatrix_rMatrix k H)
+
+end Field
 
 end Hopf.DrinfeldDouble

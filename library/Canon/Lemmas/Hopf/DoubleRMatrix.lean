@@ -286,7 +286,10 @@ end Algebra
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+section CommRing
+
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The linear forms are a subalgebra of the Drinfeld double. -/
 theorem inl_mul_inl (f g : Dual k H) : inl k H f * inl k H g = inl k H (f * g) := by
@@ -405,7 +408,7 @@ private theorem rMatrix_eq_sum_coordForm {ι : Type*} [Fintype ι] (b : Module.B
     rMatrix k H = ∑ i, inr k H (b i) ⊗ₜ[k] inl k H (coordForm b i) :=
   rMatrix_eq_sum k H b
 
-omit [FiniteDimensional k H] in
+omit [Module.Free k H] [Module.Finite k H] [HasBijectiveAntipode k H] in
 private theorem sum_sum_tmul_inl_mul {ι : Type*} [Fintype ι] (b : Module.Basis ι k H)
     {N : Type*} [AddCommGroup N] [Module k N] (Φ : H ⊗[k] H →ₗ[k] N) :
     ∑ i, ∑ j, Φ (b i ⊗ₜ[k] b j) ⊗ₜ[k] inl k H (coordForm b i * coordForm b j) =
@@ -424,7 +427,7 @@ theorem rTensor_comul_rMatrix :
           (Algebra.TensorProduct.includeRight :
             DrinfeldDouble k H →ₐ[k] DrinfeldDouble k H ⊗[k] DrinfeldDouble k H)
           (AlgHom.id k (DrinfeldDouble k H)) (rMatrix k H) := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   rw [rMatrix_eq_sum_coordForm k H b]
   simp only [map_sum, LinearMap.rTensor_tmul, Algebra.TensorProduct.map_tmul,
     Algebra.TensorProduct.includeLeft_apply, Algebra.TensorProduct.includeRight_apply,
@@ -446,7 +449,7 @@ theorem assoc_symm_lTensor_comul_rMatrix :
           DrinfeldDouble k H ⊗[k] DrinfeldDouble k H →ₐ[k]
             (DrinfeldDouble k H ⊗[k] DrinfeldDouble k H) ⊗[k] DrinfeldDouble k H)
           (rMatrix k H) := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   rw [rMatrix_eq_sum_coordForm k H b]
   simp only [map_sum, LinearMap.lTensor_tmul, Algebra.TensorProduct.map_tmul,
     Algebra.TensorProduct.includeLeft_apply, AlgHom.coe_id, id_eq, comul_inl]
@@ -463,7 +466,7 @@ theorem assoc_symm_lTensor_comul_rMatrix :
 /-- The canonical R-matrix of the Drinfeld double is invertible, with inverse
 `∑ (1 ⊗ S eᵢ) ⊗ (eⁱ ⊗ 1)`. -/
 theorem isUnit_rMatrix : IsUnit (rMatrix k H) := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   have hone : ∑ i, (Coalgebra.counit (R := k) (b i) • (1 : DrinfeldDouble k H)) ⊗ₜ[k]
       inl k H (coordForm b i) = 1 := by
     have h1 := sum_apply_smul_coordForm b (1 : Dual k H)
@@ -496,7 +499,7 @@ theorem rMatrix_mul_comul_inr (h : H) :
     rMatrix k H * comul k H (inr k H h) =
       TensorProduct.comm k (DrinfeldDouble k H) (DrinfeldDouble k H) (comul k H (inr k H h)) *
         rMatrix k H := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   rw [comul_inr, ← (ℛ k h).eq]
   simp only [map_sum, TensorProduct.map_tmul, TensorProduct.comm_tmul]
   rw [rMatrix_eq_sum_coordForm k H b, Finset.sum_mul_sum, Finset.sum_mul_sum]
@@ -527,7 +530,7 @@ theorem rMatrix_mul_comul_inr (h : H) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [sum_inr_mul_inl_translate k H (coordForm b i) _ _ _ (ℛ k h).eq]
 
-omit [FiniteDimensional k H] in
+omit [Module.Free k H] [Module.Finite k H] [HasBijectiveAntipode k H] in
 /-- `v ↦ f (v * ·)`, as a linear map from `H` to its linear forms. -/
 private def leftTr (f : Dual k H) : H →ₗ[k] Dual k H where
   toFun v := Hopf.translate k v 1 f
@@ -538,7 +541,7 @@ private def leftTr (f : Dual k H) : H →ₗ[k] Dual k H where
     ext y
     simp
 
-omit [FiniteDimensional k H] in
+omit [Module.Free k H] [Module.Finite k H] [HasBijectiveAntipode k H] in
 /-- `u ↦ f (· * u)`, as a linear map from `H` to its linear forms. -/
 private def rightTr (f : Dual k H) : H →ₗ[k] Dual k H where
   toFun u := Hopf.translate k 1 u f
@@ -555,7 +558,7 @@ theorem rMatrix_mul_comul_inl (f : Dual k H) :
     rMatrix k H * comul k H (inl k H f) =
       TensorProduct.comm k (DrinfeldDouble k H) (DrinfeldDouble k H) (comul k H (inl k H f)) *
         rMatrix k H := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   have hL : TensorProduct.comm k _ _ (Dual.comul k H f) =
       ∑ p, leftTr k H f (b p) ⊗ₜ[k] coordForm b p := by
     rw [← sum_evalRight_tmul b (TensorProduct.comm k _ _ (Dual.comul k H f))]
@@ -658,7 +661,7 @@ theorem eq_counit_smul_one_of_comm_rMatrix_mul_rMatrix
     (h : TensorProduct.comm k (DrinfeldDouble k H) (DrinfeldDouble k H) (rMatrix k H) *
       rMatrix k H = 1) (y : H) :
     y = Coalgebra.counit (R := k) y • (1 : H) := by
-  have b := Module.finBasis k H
+  have b := Module.Free.chooseBasis k H
   let q : DrinfeldDouble k H →ₗ[k] k := LinearMap.mul' k k ∘ₗ
     TensorProduct.map (LinearMap.applyₗ y ∘ₗ (Dual.linearEquiv k H).toLinearMap)
       (Coalgebra.counit (R := k) (A := H))
@@ -695,6 +698,12 @@ theorem eq_counit_smul_one_of_comm_rMatrix_mul_rMatrix
   have h4 := congrArg r h3
   rwa [map_smul, ← inr_one, hr, hr] at h4
 
+end CommRing
+
+section Field
+
+variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+
 /-- The Drinfeld double of a Hopf algebra of dimension greater than `1` is not triangular:
 its canonical R-matrix does not satisfy `R₂₁ R = 1`. -/
 theorem not_isTriangular_rMatrix (hH : 1 < Module.finrank k H) :
@@ -704,6 +713,8 @@ theorem not_isTriangular_rMatrix (hH : 1 < Module.finrank k H) :
   have h2 : Module.finrank k H ≤ 1 :=
     finrank_le_one (1 : H) fun w => ⟨Coalgebra.counit (R := k) w, (h1 w).symm⟩
   omega
+
+end Field
 
 end DrinfeldDouble
 

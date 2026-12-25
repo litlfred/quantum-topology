@@ -32,7 +32,8 @@ namespace Hopf
 
 namespace DrinfeldDouble
 
-variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k H]
+variable (k H : Type*) [CommRing k] [Ring H] [HopfAlgebra k H] [Module.Free k H]
+  [Module.Finite k H] [HasBijectiveAntipode k H]
 
 /-- The antipode of the Drinfeld double is the map `Hopf.doubleAntipode` attached to the
 inverse of the antipode of `H`. -/
