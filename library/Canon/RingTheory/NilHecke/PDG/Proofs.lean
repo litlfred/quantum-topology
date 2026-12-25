@@ -36,7 +36,7 @@ faithful action on `k[x] ⊗ k[y]` (`NilHecke.exists_juxtaposition`).  That `∂
 that the juxtaposition commutes with it, is checked on generators
 (`Algebra.map_derivation_eq_of_adjoin_eq_top`). -/
 theorem exists_unique_pdg_derivation_nilHecke_proved (p : ℕ) [Fact p.Prime] (k : Type u)
-    [Field k] [CharP k p] :
+    [CommRing k] [IsDomain k] [CharP k p] :
     (∀ n : ℕ,
       (∃ ρ : StrandAlgebra k n →ₐ[k] Module.End k (MvPolynomial (Fin n) k),
         Function.Injective ρ ∧

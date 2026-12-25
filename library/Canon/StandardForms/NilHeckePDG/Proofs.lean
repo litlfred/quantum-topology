@@ -35,8 +35,8 @@ vanishing of the `p`-th power, asserted there, is got from
 (`iterate_commutator_char`); the injectivity of the juxtaposition comes from the faithful action on
 `k[x] ⊗ k[y]` (`NilHecke.exists_juxtaposition`), and the compatibility is checked on generators
 (`StandardForms.NilHeckePDG.comp_juxtaposition_eq`). -/
-theorem pdg_structure_proved (p : ℕ) [Fact p.Prime] (k : Type u) [Field k] [CharP k p]
-    (a : ZMod p) :
+theorem pdg_structure_proved (p : ℕ) [Fact p.Prime] (k : Type u) [CommRing k] [IsDomain k]
+    [CharP k p] (a : ZMod p) :
     (∀ n : ℕ, ∃! D : NilHecke.StrandAlgebra k n →ₗ[k] NilHecke.StrandAlgebra k n,
       PDG.IsLeibniz D ∧ (∀ i, D (NilHecke.dot k i) = NilHecke.dot k i ^ 2) ∧
         ∀ j : Fin (n - 1), D (NilHecke.crossing k j) =

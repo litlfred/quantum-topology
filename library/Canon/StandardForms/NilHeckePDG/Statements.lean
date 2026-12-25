@@ -25,8 +25,8 @@ namespace StandardForms.NilHeckePDG
 
 universe u
 
-/-- **The p-DG structures `∂_a` on the nilHecke algebras** (Khovanov–Qi). Let `k` be a field of
-characteristic `p` and let `a` be a residue modulo `p`, read in `k`.
+/-- **The p-DG structures `∂_a` on the nilHecke algebras** (Khovanov–Qi). Let `k` be an integral
+domain of prime characteristic `p` and let `a` be a residue modulo `p`, read in `k`.
 
 1. For every `n` exactly one `k`-linear derivation of `NH_n` takes `x_i` to `x_i²` and `δ_j` to
    `a - (a + 1) x_j δ_j + (a - 1) x_(j+1) δ_j`.
@@ -41,8 +41,9 @@ characteristic `p` and let `a` be a residue modulo `p`, read in `k`.
 
 Catalogue: qt-thm-w-std-p-dg-structure-on-the-nilhecke-algebras
 
-Convention: strands are numbered from `0`, so `δ_j` crosses the strands `j` and `j + 1`. -/
-theorem pdg_structure (p : ℕ) [Fact p.Prime] (k : Type u) [Field k] [CharP k p] (a : ZMod p) :
+Convention: over any integral domain of prime characteristic `p` (`[CommRing k] [IsDomain k] [CharP k p]`), covering every field of characteristic `p`; strands are numbered from `0`, so `δ_j` crosses the strands `j` and `j + 1`. -/
+theorem pdg_structure (p : ℕ) [Fact p.Prime] (k : Type u) [CommRing k] [IsDomain k] [CharP k p]
+    (a : ZMod p) :
     (∀ n : ℕ, ∃! D : NilHecke.StrandAlgebra k n →ₗ[k] NilHecke.StrandAlgebra k n,
       PDG.IsLeibniz D ∧ (∀ i, D (NilHecke.dot k i) = NilHecke.dot k i ^ 2) ∧
         ∀ j : Fin (n - 1), D (NilHecke.crossing k j) =
