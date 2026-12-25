@@ -25,7 +25,7 @@ open scoped TensorProduct DirectSum
 
 namespace QuantumGroup
 
-/-- **Jimbo's R-matrix satisfies the Hecke relations.** Let `q` be a nonzero element of a field
+/-- **Jimbo's R-matrix satisfies the Hecke relations.** Let `q` be a unit of a commutative ring
 `k` that is not a root of unity, `N ≥ 1` and `n ≥ 2`, and let `Ř_i` be Jimbo's R-matrix on the
 factors `i`, `i + 1` of `V^{⊗n}`, `V = k^N`. The `Ř_i` are invertible, commute for distant
 indices, satisfy the braid relation and `(Ř_i - q)(Ř_i + q⁻¹) = 0`; so exactly one homomorphism
@@ -33,8 +33,9 @@ indices, satisfy the braid relation and `(Ř_i - q)(Ř_i + q⁻¹) = 0`; so exac
 group exists and is `ρ` composed with `σ_i ↦ T_i`.
 
 Catalogue: qt-thm-w-jimbo-s-r-matrix-on-v-n-satisfies-the-hecke-rela
-First proved or stated (we believe): Jimbo (1986), A q-analogue of U(gl(N+1)), Hecke algebra, and the Yang–Baxter equation. -/
-theorem jimboRMatrix_hecke {k : Type*} [Field k] (q : kˣ)
+First proved or stated (we believe): Jimbo (1986), A q-analogue of U(gl(N+1)), Hecke algebra, and the Yang–Baxter equation.
+Convention: over any commutative ring, where the source works over a field. -/
+theorem jimboRMatrix_hecke {k : Type*} [CommRing k] (q : kˣ)
     (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) {N n : ℕ} (hN : 1 ≤ N) (hn : 2 ≤ n) :
     (∀ i, IsUnit (TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N))) ∧
     (∀ i j : Fin (n - 1), i.val + 2 ≤ j.val ∨ j.val + 2 ≤ i.val →
@@ -70,24 +71,25 @@ theorem jimboRMatrix_hecke {k : Type*} [Field k] (q : kˣ)
       ∀ b, (β b : Module.End k (⨂[k]^n (Fin N → k))) =
         ρ (@HeckeAlgebraB.braidHom _ _ ((q : k) - ((q⁻¹ : kˣ) : k)) 1 invertibleOne n b) := sorry
 
-/-- **The Hecke algebra and `U_q(gl_N)` commute on tensor powers** (Jimbo). For complex `q`,
-nonzero and not a root of unity, `T_i ↦ Ř_i` defines a representation of `H_n(q)` on `V^{⊗n}`;
-every operator of it commutes with every operator of `U_q(gl_N)` acting through the iterated
-coproduct, and in particular each `Ř_i` is an endomorphism of `U_q(gl_N)`-modules.
+/-- **The Hecke algebra and `U_q(gl_N)` commute on tensor powers** (Jimbo). For a nonzero element
+`q` of a field `k` that is not a root of unity, `T_i ↦ Ř_i` defines a representation of `H_n(q)`
+on `V^{⊗n}`; every operator of it commutes with every operator of `U_q(gl_N)` acting through the
+iterated coproduct, and in particular each `Ř_i` is an endomorphism of `U_q(gl_N)`-modules.
 
 Catalogue: qt-thm-w-hecke-and-quantum-gl-n-actions-on-tensor-powers
-First proved or stated (we believe): Jimbo (1986), A q-analogue of U(gl(N+1)), Hecke algebra, and the Yang–Baxter equation. -/
-theorem hecke_gl_commute (q : ℂˣ) (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) {N n : ℕ}
-    (hN : 1 ≤ N) (hn : 1 ≤ n) :
-    (∃ ρ : HeckeAlgebraB ℂ ((q : ℂ) - ((q⁻¹ : ℂˣ) : ℂ)) 1 n →ₐ[ℂ]
-        Module.End ℂ (⨂[ℂ]^n (Fin N → ℂ)),
+First proved or stated (we believe): Jimbo (1986), A q-analogue of U(gl(N+1)), Hecke algebra, and the Yang–Baxter equation.
+Convention: over any field, where the source works over `ℂ` (`Uq` divides by `q - q⁻¹`). -/
+theorem hecke_gl_commute {k : Type*} [Field k] (q : kˣ) (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1)
+    {N n : ℕ} (hN : 1 ≤ N) (hn : 1 ≤ n) :
+    (∃ ρ : HeckeAlgebraB k ((q : k) - ((q⁻¹ : kˣ) : k)) 1 n →ₐ[k]
+        Module.End k (⨂[k]^n (Fin N → k)),
       (∀ i, ρ (@HeckeAlgebraB.braidHom _ _ _ 1 invertibleOne n (Braid.BraidGroup.σ i)) =
-        TensorPower.adjacentOperator ℂ (Fin N → ℂ) n i (jimboRMatrix q N)) ∧
-      ∀ (x : Uq ℂ q (glLattice N)) h,
+        TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N)) ∧
+      ∀ (x : Uq k q (glLattice N)) h,
         Commute (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n x) (ρ h)) ∧
     ∀ i, Hopf.IsRepHom (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n)
       (Hopf.tensorPowerRep (glVectorRep q N (hq 2 two_pos)) n)
-      (TensorPower.adjacentOperator ℂ (Fin N → ℂ) n i (jimboRMatrix q N)) := sorry
+      (TensorPower.adjacentOperator k (Fin N → k) n i (jimboRMatrix q N)) := sorry
 
 /-- **Jimbo's quantum double centraliser theorem.** For complex `q`, nonzero and not a root of
 unity, `K_a` acts on `V^{⊗n}` as `K_a^{⊗n}`, `E_i` as `∑_m 1^{⊗(m-1)} ⊗ E_i ⊗ k_i^{⊗(n-m)}` and
