@@ -26,7 +26,7 @@ open HeckeAlgebraB QuantumGroup QuantumSchurWeyl
 
 namespace StandardForms.JimboHecke
 
-variable {K : Type*} [Field K] (q c : Kˣ) (N n : ℕ)
+variable {K : Type*} [CommRing K] (q c : Kˣ) (N n : ℕ)
 
 /-- An operator on two neighbouring factors is linear in the operator on the pair. -/
 theorem adjacentOperator_smul (i : Fin (n - 1)) (r : K)
@@ -46,7 +46,7 @@ theorem exists_scaledRep (a b : K) (ha : a = c * ((q : K) - ((q⁻¹ : Kˣ) : K)
   have hσ : ∀ i, σ (T _ _ i) =
       TensorPower.adjacentOperator K (Fin N → K) n i (jimboRMatrix q N) := fun i => by
     apply (toWords K N n).injective
-    rw [conj_adjacentOperator]
+    rw [conj_adjacentOperator_unit]
     exact ((toWords K N n).apply_symm_apply _).trans (wordHecke_T q i)
   refine ⟨lift a b (fun i => (c : K) • σ (T _ _ i)) (fun i => ?_) (fun i j hij => ?_)
     (fun i j hij => ?_), fun i => ?_⟩
@@ -76,8 +76,12 @@ theorem scaled_mul_self :
   · subst h
     simp only [if_true, map_smul, jimboRMatrix_basis]
     match_scalars
-    field_simp
-    ring
+    have hq : (q : K) * ((q⁻¹ : Kˣ) : K) = 1 := Units.mul_inv q
+    calc _ = ((c : K) * (c : K)) * ((q : K) * (q : K)) := by ring
+      _ = ((c : K) * (c : K)) * ((q : K) * (q : K)) -
+            ((c : K) * (c : K)) * ((q : K) * ((q⁻¹ : Kˣ) : K)) + (c : K) * (c : K) := by
+          rw [hq, mul_one, sub_add_cancel]
+      _ = _ := by ring
   · simp only [h.ne, h.ne', if_false, if_pos h, map_add, map_smul, jimboRMatrix_basis,
       if_neg h.not_gt, add_zero]
     match_scalars <;> ring

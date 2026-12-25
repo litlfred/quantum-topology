@@ -113,10 +113,10 @@ theorem span_permBraid_T :
 
 end Hecke
 
-/-- **The standard basis.** Over a nontrivial ring the Hecke algebra on `n` strands has a basis indexed by
-the permutations whose value at a permutation is the product of the generators along any of its
-reduced words. -/
-theorem exists_permBasis {K : Type*} [CommRing K] [Nontrivial K] (a b : K) (n : ℕ) :
+/-- **The standard basis.** Over any commutative ring the Hecke algebra on `n` strands has a basis
+indexed by the permutations whose value at a permutation is the product of the generators along any
+of its reduced words. -/
+theorem exists_permBasis {K : Type*} [CommRing K] (a b : K) (n : ℕ) :
     ∃ B : Module.Basis (Equiv.Perm (Fin n)) K (HeckeAlgebraB K a b n),
       ∀ (p : Equiv.Perm (Fin n)) (w : List (Fin (n - 1))),
         Braid.BraidGroup.toPerm n (w.map Braid.BraidGroup.σ).prod = p →
@@ -124,6 +124,16 @@ theorem exists_permBasis {K : Type*} [CommRing K] [Nontrivial K] (a b : K) (n : 
           Braid.BraidGroup.toPerm n (w'.map Braid.BraidGroup.σ).prod = p →
             w.length ≤ w'.length) →
         B p = (w.map (HeckeAlgebraB.T a b)).prod := by
+  rcases subsingleton_or_nontrivial K with _ | _
+  · haveI : Subsingleton (HeckeAlgebraB K a b n) := Module.subsingleton K _
+    refine ⟨Module.Basis.ofRepr
+      { toFun := fun _ => 0
+        invFun := fun _ => 0
+        left_inv := fun _ => Subsingleton.elim _ _
+        right_inv := fun _ => Subsingleton.elim _ _
+        map_add' := fun _ _ => Subsingleton.elim _ _
+        map_smul' := fun _ _ => Subsingleton.elim _ _ },
+      fun _ _ _ _ => Subsingleton.elim _ _⟩
   rcases n with _ | m
   · have hspan : ⊤ ≤ Submodule.span K
         (Set.range fun _ : Equiv.Perm (Fin 0) => (1 : HeckeAlgebraB K a b 0)) := by

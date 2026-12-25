@@ -19,7 +19,7 @@ open HeckeAlgebraB QuantumGroup QuantumSchurWeyl
 
 namespace StandardForms.JimboHecke
 
-variable {F : Type*} [Field F] (t : Fˣ) (n : ℕ)
+variable {F : Type*} [CommRing F] (t : Fˣ) (n : ℕ)
 
 /-- `t⁻¹ t^n = t^(n-1)`. -/
 private theorem scale_left :
@@ -56,11 +56,11 @@ by the positive permutation braids.
 
 Route: the source lists these facts as known. The relations of the operators come from the exchange
 operators in the basis of words (`exists_scaledRep`, `scaled_mul_self`), with no hypothesis on
-`t` besides being nonzero; independence of the reduced word is Matsumoto's lemma and the basis
+`t` besides being a unit; independence of the reduced word is Matsumoto's lemma and the basis
 follows from spanning and the rank `k!` (`exists_permBasis`); a positive permutation braid is
 spelt by each reduced word of its permutation (`eq_prod_map_σ`), so the braid representation,
 which agrees with `ρ` on the generators, carries it to the operator of the basis element. -/
-theorem rMatrix_hecke_relations_proved {F : Type*} [Field F] (t : Fˣ) {n k : ℕ} (hn : 2 ≤ n)
+theorem rMatrix_hecke_relations_proved {F : Type*} [CommRing F] (t : Fˣ) {n k : ℕ} (hn : 2 ≤ n)
     (hk : 1 ≤ k) :
     let R : Module.End F ((Fin n → F) ⊗[F] (Fin n → F)) :=
       ((t⁻¹ : Fˣ) : F) • QuantumGroup.jimboRMatrix (t ^ n) n
