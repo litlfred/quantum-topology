@@ -12,9 +12,9 @@ import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 /-!
 # Jimbo's R-matrix satisfies the Hecke relations at every parameter
 
-Over any field and for any nonzero `t`, the operator `R̂`, which is `t⁻¹` times Jimbo's R-matrix at
-`q = t^n`, makes `(F^n)^{⊗k}` a representation of the Hecke algebra `H_k` in the normalisation of
-Sikora, and the standard basis of `H_k` acts by the positive permutation braids.
+Over any commutative ring and for any unit `t`, the operator `R̂`, which is `t⁻¹` times Jimbo's
+R-matrix at `q = t^n`, makes `(F^n)^{⊗k}` a representation of the Hecke algebra `H_k` in the
+normalisation of Sikora, and the standard basis of `H_k` acts by the positive permutation braids.
 
 ## Main statements
 
@@ -25,10 +25,10 @@ open scoped TensorProduct
 
 namespace StandardForms.JimboHecke
 
-/-- **Jimbo's R-matrix on `V^{⊗k}` satisfies the Hecke relations.** Let `F` be a field, `t ≠ 0`,
-`n ≥ 2`, `k ≥ 1`, `V = F^n`, and `R̂` be `t⁻¹` times Jimbo's R-matrix at `q = t^n`; `R_i` is `R̂`
-on the factors `i`, `i + 1` of `V^{⊗k}`; `H` is the algebra on generators `h_i` with the braid
-relations and `(h_i - t^(n-1)) (h_i + t^(-n-1)) = 0`, the last in its expanded form
+/-- **Jimbo's R-matrix on `V^{⊗k}` satisfies the Hecke relations.** Let `F` be a commutative ring,
+`t : Fˣ`, `n ≥ 2`, `k ≥ 1`, `V = F^n`, and `R̂` be `t⁻¹` times Jimbo's R-matrix at `q = t^n`; `R_i`
+is `R̂` on the factors `i`, `i + 1` of `V^{⊗k}`; `H` is the algebra on generators `h_i` with the
+braid relations and `(h_i - t^(n-1)) (h_i + t^(-n-1)) = 0`, the last in its expanded form
 `h_i² = (t^(n-1) - t^(-n-1)) h_i + t⁻²`.
 
 1. `R̂` has the three displayed values on `e_a ⊗ e_b`, is invertible, satisfies
@@ -44,8 +44,8 @@ relations and `(h_i - t^(n-1)) (h_i + t^(-n-1)) = 0`, the last in its expanded f
 
 Catalogue: qt-thm-w-std-jimbo-s-r-matrix-on-v-n-satisfies-the-hecke-rela
 
-Convention: factors, strands and generators are numbered from `0`; positive permutation braids are the simple elements of the classical Garside structure. -/
-theorem rMatrix_hecke_relations {F : Type*} [Field F] (t : Fˣ) {n k : ℕ} (hn : 2 ≤ n)
+Convention: over any commutative ring `F` and unit `t : Fˣ`; factors, strands and generators are numbered from `0`; positive permutation braids are the simple elements of the classical Garside structure. -/
+theorem rMatrix_hecke_relations {F : Type*} [CommRing F] (t : Fˣ) {n k : ℕ} (hn : 2 ≤ n)
     (hk : 1 ≤ k) :
     let R : Module.End F ((Fin n → F) ⊗[F] (Fin n → F)) :=
       ((t⁻¹ : Fˣ) : F) • QuantumGroup.jimboRMatrix (t ^ n) n
