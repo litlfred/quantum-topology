@@ -33,7 +33,7 @@ not proved through the isomorphism with Chinese characters (their Theorem 9) and
 of the cube (their Propositions 4 to 7), but by induction on the number of layers an element
 needs, with the doubling operation `ChordAlgebra.adams` and the explicit homotopy
 `ChordAlgebra.pairHomotopy`. -/
-theorem twist_classification_proved (K : Type*) [Field K] [CharZero K] :
+theorem twist_classification_proved (K : Type*) [CommRing K] [Algebra ℚ K] :
     (∀ (Φ : CompletedChordAlgebra K (Fin 3)) (F : (CompletedChordAlgebra K (Fin 2))ˣ),
       IsAssociator K Φ → permute K (Equiv.swap 0 1) F.val = F.val →
       (∃ c : K, delete K 0 F.val = algebraMap K (CompletedChordAlgebra K (Fin 1)) c) →
