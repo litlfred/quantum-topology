@@ -31,7 +31,7 @@ and preserving degrees and generators, when the bubble parameters are those of t
 theorem exists_strictPseudofunctor_bijective_of_scalars
     {I : Type u} {X : Type v} [AddCommGroup X] (C : QuantumGroup.CartanDatum I)
     (α : I → X) (h : I → X →+ ℤ) (hα : ∀ i j, h i (α j) = C.cartan i j)
-    (k : Type w) [Field k] (Q : I → I → MvPolynomial (Fin 2) k)
+    (k : Type w) [CommRing k] (Q : I → I → MvPolynomial (Fin 2) k)
     (hQ₀ : ∀ i, Q i i = 0)
     (hQsymm : ∀ i j, Q i j = MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (Q j i))
     (hQ : ∀ i j, i ≠ j →
@@ -96,7 +96,7 @@ the weights, the 1-morphisms `E_i` and `F_i`, the dots, the units, the counits a
 theorem exists_isIsomorphism_of_isBubbleCompatible
     {I : Type u} {X : Type v} [AddCommGroup X] (C : QuantumGroup.CartanDatum I)
     (α : I → X) (h : I → X →+ ℤ) (hα : ∀ i j, h i (α j) = C.cartan i j)
-    (k : Type w) [Field k] (Q : I → I → MvPolynomial (Fin 2) k) (hQ₀ : ∀ i, Q i i = 0)
+    (k : Type w) [CommRing k] (Q : I → I → MvPolynomial (Fin 2) k) (hQ₀ : ∀ i, Q i i = 0)
     (hQsymm : ∀ i j, Q i j = MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (Q j i))
     (hQ : ∀ i j, i ≠ j → MvPolynomial.IsWeightedHomogeneous ![C.pairing i i, C.pairing j j] (Q i j)
       (-(2 * C.pairing i j)))
@@ -113,16 +113,15 @@ theorem exists_isIsomorphism_of_isBubbleCompatible
           HEq (Φ.map₂ (A.counit k α h Q i lam)) (U.counit k α h Q c i lam) ∧
           ∀ j : I, HEq (Φ.map₂ (A.cross k α h Q i j lam)) (U.cross k α h Q c i j lam) := by
   classical
-  have hne : ∀ i j, i ≠ j →
-      MvPolynomial.coeff (Finsupp.single (0 : Fin 2) (-C.cartan i j).toNat) (Q i j) ≠ 0 := by
-    intro i j hij h0
-    have := hc.out.2 0 i j hij
-    rw [hα, h0, zero_mul] at this
-    exact (c (0 + α j) i).ne_zero this
-  let t : I → I → kˣ := fun i j => if hij : i = j then 1 else Units.mk0 _ (hne i j hij)
+  let t : I → I → kˣ := fun i j => if i = j then 1 else c (0 + α j) i * (c 0 i)⁻¹
   have ht : ∀ i j, i ≠ j →
-      MvPolynomial.coeff (Finsupp.single (0 : Fin 2) (-C.cartan i j).toNat) (Q i j) = (t i j : k) :=
-    fun i j hij => by simp [t, hij]
+      MvPolynomial.coeff (Finsupp.single (0 : Fin 2) (-C.cartan i j).toNat) (Q i j) = (t i j : k) := by
+    intro i j hij
+    have h0 := hc.out.2 0 i j hij
+    rw [hα] at h0
+    have h1 := congrArg (· * (↑(c 0 i)⁻¹ : k)) h0
+    simp only [mul_assoc, Units.mul_inv, mul_one] at h1
+    simpa [t, hij, Units.val_mul] using h1.symm
   have hct : ∀ lam i j, c (lam + α j) i = t i j * c lam i := by
     intro lam i j
     by_cases hij : i = j

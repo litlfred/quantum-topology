@@ -68,7 +68,7 @@ opposite degrees (`KacMoody.exists_adjunction_F_E_of`). -/
 theorem exists_strictPseudofunctor_bijective_proved
     {I : Type u} {X : Type v} [AddCommGroup X] (C : QuantumGroup.CartanDatum I)
     (α : I → X) (h : I → X →+ ℤ) (hα : ∀ i j, h i (α j) = C.cartan i j)
-    (k : Type w) [Field k] (Q : I → I → MvPolynomial (Fin 2) k)
+    (k : Type w) [CommRing k] (Q : I → I → MvPolynomial (Fin 2) k)
     (hQ₀ : ∀ i, Q i i = 0)
     (hQsymm : ∀ i j, Q i j = MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (Q j i))
     (hQ : ∀ i j, i ≠ j →
