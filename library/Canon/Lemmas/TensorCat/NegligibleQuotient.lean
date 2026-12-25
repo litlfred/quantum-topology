@@ -183,15 +183,17 @@ theorem negligible_quotient_algebraMap_bijective :
   have hmap : ∀ a : k, algebraMap k (End (𝟙_ (TensorIdeal.negligible k C).Quotient)) a =
       (TensorIdeal.negligible k C).quotientFunctor.map (algebraMap k (End (𝟙_ C)) a) := by
     intro a
-    rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, Functor.map_smul,
-      Functor.map_id]
-    rfl
+    rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, Functor.map_smul]
+    exact congrArg (a • ·) ((TensorIdeal.negligible k C).quotientFunctor.map_id (𝟙_ C)).symm
   constructor
   · rw [injective_iff_map_eq_zero]
     intro a ha
-    rw [hmap, (TensorIdeal.negligible k C).quotientFunctor_map_eq_zero_iff] at ha
+    have hmem : (algebraMap k (End (𝟙_ C)) a : 𝟙_ C ⟶ 𝟙_ C) ∈
+        (TensorIdeal.negligible k C).hom (𝟙_ C) (𝟙_ C) :=
+      ((TensorIdeal.negligible k C).quotientFunctor_map_eq_zero_iff
+        (algebraMap k (End (𝟙_ C)) a : 𝟙_ C ⟶ 𝟙_ C)).1 ((hmap a).symm.trans ha)
     exact (IsAdditiveSpherical.algebraMap_bijective (k := k) (C := C)).1
-      ((eq_zero_of_mem_negligible_tensorUnit k C ha).trans (map_zero _).symm)
+      ((eq_zero_of_mem_negligible_tensorUnit k C hmem).trans (map_zero _).symm)
   · intro f'
     obtain ⟨f, rfl⟩ :=
       (TensorIdeal.negligible k C).quotientFunctor_map_surjective (𝟙_ C) (𝟙_ C) f'
