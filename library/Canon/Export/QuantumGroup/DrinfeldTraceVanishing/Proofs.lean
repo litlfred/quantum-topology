@@ -116,7 +116,7 @@ theorem eq_zero_of_bracket_eq_zero_drinfeldLattice_proved (C : CartanDatum I) (t
     obtain ⟨u, hu⟩ := (IsUnit.mk0 _ hq).map (algebraMap ℚ k)
     rw [map_prod] at hu
     simp only [map_pow, map_natCast] at hu
-    have h' := congrArg (u.inv * ·) h
+    have h' := congrArg ((↑u⁻¹ : k) * ·) h
     rwa [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
 
 end Export

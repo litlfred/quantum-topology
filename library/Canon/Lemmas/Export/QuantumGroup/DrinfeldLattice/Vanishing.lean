@@ -340,7 +340,7 @@ theorem eq_zero_of_kills_brackets [Algebra ℚ k]
               (IsUnit.mk0 ((p + 1 : ℕ) : ℚ) (Nat.cast_ne_zero.2 p.succ_ne_zero)).map
                 (algebraMap ℚ k)
           obtain ⟨u, hu⟩ := (hpu.mul hi).neg
-          have h' := congrArg (u.inv * ·) hzero
+          have h' := congrArg ((↑u⁻¹ : k) * ·) hzero
           rwa [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
 
 end Export.DrinfeldLattice
