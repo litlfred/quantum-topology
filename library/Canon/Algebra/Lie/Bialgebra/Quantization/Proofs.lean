@@ -20,7 +20,7 @@ open scoped TensorProduct
 
 namespace LieBialgebra
 
-variable (k : Type u) [Field k] [CharZero k]
+variable (k : Type u) [CommRing k] [Algebra ℚ k]
 
 /-- Proof of `exists_isQuantization`.
 

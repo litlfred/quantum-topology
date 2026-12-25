@@ -28,13 +28,14 @@ open scoped TensorProduct
 
 namespace LieBialgebra
 
-variable (k : Type u) [Field k] [CharZero k]
+variable (k : Type u) [CommRing k] [Algebra ℚ k]
 
-/-- Etingof and Kazhdan: every Lie bialgebra over a field of characteristic zero, of any
-dimension, has a quantisation: a QUE algebra with reduction `U(g)` in which `Δ - Δᵒᵖ` on `g` is,
-in order one, the cobracket.
+/-- Etingof and Kazhdan: every Lie bialgebra over a commutative `ℚ`-algebra (in particular, any
+field of characteristic zero), of any dimension, has a quantisation: a QUE algebra with reduction
+`U(g)` in which `Δ - Δᵒᵖ` on `g` is, in order one, the cobracket.
 
 Catalogue: qt-thm-w-existence-of-quantisation-of-lie-bialgebras-etin
+Convention: over any commutative `ℚ`-algebra (`[CommRing k] [Algebra ℚ k]`), covering every field of characteristic zero.
 
 First proved or stated (we believe): Etingof, Kazhdan (1995), Quantization of Lie bialgebras, I.
 See more: egno-tensor-categories p.134 -/
@@ -50,6 +51,7 @@ the condition on reductions is the naturality of the identification of the semic
 with `(g, B)`.
 
 Catalogue: qt-thm-w-functorial-quantisation-of-lie-bialgebras-from-a
+Convention: over any commutative `ℚ`-algebra (`[CommRing k] [Algebra ℚ k]`), covering every field of characteristic zero.
 
 First proved or stated (we believe): Etingof, Kazhdan (1995), Quantization of Lie bialgebras, I [published 1996].
 See more: egno-tensor-categories p.134 -/
@@ -97,6 +99,7 @@ bialgebra has a quantisation `A`, in which `Δ(x) - Δᵒᵖ(x)` is `h δ(x)` mo
 R-matrix `R` that is `1 + h r` modulo `h²`.
 
 Catalogue: qt-thm-w-quantisation-of-quasitriangular-lie-bialgebras-e
+Convention: over any commutative `ℚ`-algebra (`[CommRing k] [Algebra ℚ k]`), covering every field of characteristic zero.
 
 First proved or stated (we believe): Etingof, Kazhdan (1995), Quantization of Lie bialgebras, I.
 See more: etingof-kazhdan-quantization-lie-bialgebras p.20 -/

@@ -33,7 +33,7 @@ quantisation `UniversalEnvelopingAlgebra.exists_queAlgebra_comul` with
 `UniversalEnvelopingAlgebra.isQuasitriangular_twistRSeries`. Added: the antipode modulo `h` is
 `antipode_zero`, the limit at any lift `coeff_one_comul_sub_comm`, and triangularity
 `seriesProd_comm_twistRSeries_zero`. -/
-theorem exists_quasitriangular_quantization_proved (k : Type u) [Field k] [CharZero k]
+theorem exists_quasitriangular_quantization_proved (k : Type u) [CommRing k] [Algebra ℚ k]
     (g : Type v) [LieRing g] [LieAlgebra k g] (r : g ⊗[k] g)
     (hr : LieAlgebra.IsClassicalYangBaxter k r)
     (hinv : ∀ x : g, ⁅x, r + TensorProduct.comm k g g r⁆ = 0) :
@@ -53,7 +53,10 @@ theorem exists_quasitriangular_quantization_proved (k : Type u) [Field k] [CharZ
         A.IsQuasitriangular R ∧
         (R 0 = 1 ∧ R 1 = TensorProduct.map j j r) ∧
         (r + TensorProduct.comm k g g r = 0 → IsTriangular A R) := by
-  have : Invertible (2 : k) := invertibleOfNonzero two_ne_zero
+  have : Invertible (2 : k) :=
+    ⟨algebraMap ℚ k (2 : ℚ)⁻¹,
+      by rw [← map_ofNat (algebraMap ℚ k) 2, ← map_mul, inv_mul_cancel₀ two_ne_zero, map_one],
+      by rw [← map_ofNat (algebraMap ℚ k) 2, ← map_mul, mul_inv_cancel₀ two_ne_zero, map_one]⟩
   obtain ⟨B, hB⟩ := LieAlgebra.exists_lieBialgebra_coboundaryCobracket r hr hinv
   have ht : LieAlgebra.IsSymmInvariantTensor k (r + TensorProduct.comm k g g r) :=
     ⟨by rw [map_add, ← LinearEquiv.trans_apply, TensorProduct.comm_trans_comm,
