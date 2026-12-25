@@ -1,10 +1,11 @@
 import Canon.Algebra.Lie.Bialgebra.Defs
 import Canon.StandardForms.LieQuantization
+import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # Quantisation of quasitriangular Lie bialgebras: statement
 
-A quasitriangular Lie bialgebra over a field of characteristic zero has a quasitriangular
+A quasitriangular Lie bialgebra over a commutative `ℚ`-algebra has a quasitriangular
 quantisation whose algebra is the undeformed `U(g)⟦h⟧`, and a triangular one has a triangular
 quantisation of this kind.
 -/
@@ -32,9 +33,10 @@ its term of index `1` is `δ x`;
 (5) if `r + r₂₁ = 0`, then `(A, R)` is triangular: `R₂₁ R = 1`.
 
 Catalogue: qt-thm-w-std-quantisation-of-quasitriangular-lie-bialgebras-e
+Convention: over any commutative `ℚ`-algebra (`[CommRing k] [Algebra ℚ k]`), covering every field of characteristic zero.
 
 See more: etingof-kazhdan-quantization-lie-bialgebras p.20 -/
-theorem exists_quasitriangular_quantization (k : Type u) [Field k] [CharZero k]
+theorem exists_quasitriangular_quantization (k : Type u) [CommRing k] [Algebra ℚ k]
     (g : Type v) [LieRing g] [LieAlgebra k g] (r : g ⊗[k] g)
     (hr : LieAlgebra.IsClassicalYangBaxter k r)
     (hinv : ∀ x : g, ⁅x, r + TensorProduct.comm k g g r⁆ = 0) :

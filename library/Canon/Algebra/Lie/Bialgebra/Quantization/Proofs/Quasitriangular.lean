@@ -20,7 +20,7 @@ open scoped TensorProduct
 
 namespace LieBialgebra
 
-variable (k : Type u) [Field k] [CharZero k]
+variable (k : Type u) [CommRing k] [Algebra ℚ k]
 
 /-- Proof of `exists_isQuantization_isUniversalRMatrix`.
 
@@ -42,7 +42,10 @@ theorem exists_isQuantization_isUniversalRMatrix_proved (g : Type v) [LieRing g]
           ∃ j : g →ₗ[k] UniversalEnvelopingAlgebra k g,
             (∀ x : g, j x = UniversalEnvelopingAlgebra.ι k x) ∧
               R 1 = TensorProduct.map j j r := by
-  have : Invertible (2 : k) := invertibleOfNonzero two_ne_zero
+  have : Invertible (2 : k) :=
+    ⟨algebraMap ℚ k (2 : ℚ)⁻¹,
+      by rw [← map_ofNat (algebraMap ℚ k) 2, ← map_mul, inv_mul_cancel₀ two_ne_zero, map_one],
+      by rw [← map_ofNat (algebraMap ℚ k) 2, ← map_mul, mul_inv_cancel₀ two_ne_zero, map_one]⟩
   obtain ⟨B, hB'⟩ := LieAlgebra.exists_lieBialgebra_coboundaryCobracket r hr hinv
   have ht : LieAlgebra.IsSymmInvariantTensor k (r + TensorProduct.comm k g g r) :=
     ⟨by rw [map_add, ← LinearEquiv.trans_apply, TensorProduct.comm_trans_comm,
