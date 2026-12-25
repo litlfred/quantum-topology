@@ -15,7 +15,7 @@ open TensorProduct
 
 namespace Export
 
-variable {k H : Type*} [Field k] [Ring H] [HopfAlgebra k H]
+variable {k H : Type*} [CommRing k] [Ring H] [HopfAlgebra k H]
 
 /-- Proof of `Export.comul_drinfeldElement_mul`.
 

@@ -2,7 +2,6 @@
 Statement: the coproduct of the Drinfeld element of a quasitriangular Hopf algebra.
 -/
 import Canon.Hopf.Quasitriangular
-import Mathlib.Algebra.Field.Defs
 
 /-!
 # The coproduct of the Drinfeld element
@@ -15,10 +14,10 @@ open TensorProduct
 
 namespace Export
 
-variable {k H : Type*} [Field k] [Ring H] [HopfAlgebra k H]
+variable {k H : Type*} [CommRing k] [Ring H] [HopfAlgebra k H]
 
-/-- For a universal R-matrix `R` of a Hopf algebra over a field, with Drinfeld element `u`, one
-has `Δ(u) (R₂₁ R) = u ⊗ u`; the monodromy `R₂₁ R` is invertible and `Δ(u)` equals
+/-- For a universal R-matrix `R` of a Hopf algebra over a commutative ring, with Drinfeld element
+`u`, one has `Δ(u) (R₂₁ R) = u ⊗ u`; the monodromy `R₂₁ R` is invertible and `Δ(u)` equals
 `(u ⊗ u) (R₂₁ R)⁻¹`.
 
 Catalogue: qt-thm-w-export-comul-drinfeldelement-mul -/

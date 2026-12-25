@@ -25,7 +25,7 @@ noncomputable section
 
 namespace Export.DrinfeldLattice
 
-variable {k : Type*} [Field k] {A : Type*} [Ring A] [Algebra k⟦X⟧ A]
+variable {k : Type*} [CommRing k] {A : Type*} [Ring A] [Algebra k⟦X⟧ A]
   {ε : A →ₐ[k⟦X⟧] k⟦X⟧} {Δ : ∀ n, A →ₐ[k⟦X⟧] Power k A n} {ι : Type*} {x : ι → A}
 
 variable (k x) in
@@ -84,12 +84,12 @@ variable {R I : Type*} {y : R → A} {h : I → A} {γ : R → I → k}
 
 /-- **Vanishing criterion**: a functional that kills the multiples by `X`, the rescaled brackets,
 a layer and the rescaled products of Cartan letters vanishes on the lattice. -/
-theorem eq_zero_of_kills_brackets [CharZero k] [Algebra ℚ k]
+theorem eq_zero_of_kills_brackets [Algebra ℚ k]
     [IsAdicComplete (Ideal.span {(X : k⟦X⟧)}) A]
     (hx : ∀ a, IsPrimModH ε Δ (Sum.elim y h a)) (hL : LieClosed (Sum.elim y h) k)
     (hgen : ∀ u : A, ∃ m, u ∈ wordSpan k (Sum.elim y h) m)
     (hweight : ∀ r i, h i * y r - y r * h i = (C (γ r i) : k⟦X⟧) • y r)
-    (hγ : ∀ r, ∃ i, γ r i ≠ 0)
+    (hγ : ∀ r, ∃ i, IsUnit (γ r i))
     (ψ : A →+ k) (hψ : ∀ (c : k) v, ψ ((C c : k⟦X⟧) • v) = c * ψ v)
     (h0 : ∀ v ∈ lattice ε Δ, ψ ((X : k⟦X⟧) • v) = 0)
     (hbr : ∀ a ∈ lattice ε Δ, ∀ b ∈ lattice ε Δ, ∀ z,
@@ -334,9 +334,14 @@ theorem eq_zero_of_kills_brackets [CharZero k] [Algebra ℚ k]
           have t1' := t1 p [] (M.map Sum.inr ++ T)
           rw [show P ([] : List (R ⊕ I)) = 1 from rfl, one_mul, hPapp, ← mul_assoc,
             List.nil_append, ← List.append_assoc] at t1'
-          rw [t2, t3, add_zero, add_zero, hA₀, t1', mul_eq_zero] at hzero
-          exact hzero.resolve_left
-            (neg_ne_zero.2 (mul_ne_zero (Nat.cast_ne_zero.2 p.succ_ne_zero) hi))
+          rw [t2, t3, add_zero, add_zero, hA₀, t1'] at hzero
+          have hpu : IsUnit (((p + 1 : ℕ) : k)) := by
+            simpa [map_natCast] using
+              (IsUnit.mk0 ((p + 1 : ℕ) : ℚ) (Nat.cast_ne_zero.2 p.succ_ne_zero)).map
+                (algebraMap ℚ k)
+          obtain ⟨u, hu⟩ := (hpu.mul hi).neg
+          have h' := congrArg ((↑u⁻¹ : k) * ·) hzero
+          rwa [← mul_assoc, ← hu, u.inv_mul, one_mul, mul_zero] at h'
 
 end Export.DrinfeldLattice
 

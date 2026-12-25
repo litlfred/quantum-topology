@@ -18,8 +18,8 @@ Route: `U_ℏ` is the image of the ring of series over the free algebra with ker
 the ideal of the relations; `Hadic.isAdicComplete_of_surjective` gives that such a quotient is
 separated (the kernel is closed) and complete (the series ring is), which is
 `QuantumGroup.UhB.instIsAdicComplete`. -/
-theorem isAdicComplete_uhB_proved {I : Type*} (k : Type*) [Field k] [CharZero k] (C : CartanDatum I)
-    (t : PowerSeries k) :
+theorem isAdicComplete_uhB_proved {I : Type*} (k : Type*) [CommRing k] [Algebra ℚ k]
+    (C : CartanDatum I) (t : PowerSeries k) :
     IsAdicComplete (Ideal.span {(PowerSeries.X : PowerSeries k)}) (UhB k C t) :=
   UhB.instIsAdicComplete k C t
 
