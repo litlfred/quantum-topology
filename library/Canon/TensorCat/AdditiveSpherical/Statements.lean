@@ -16,15 +16,16 @@ namespace CategoryTheory
 
 open MonoidalCategory
 
-/-- **Barrett–Westbury, Theorem 2.9.** Let `C` be an additive spherical category over the field
-`k`, a rigid linear monoidal category with a pivotal structure. The morphisms `f : X ⟶ Y` whose
-left trace pairing with every `g : Y ⟶ X` vanishes are the members of a tensor ideal `J` of
-`C`, and the quotient of `C` by `J`, with its induced linear, monoidal, rigid and pivotal
-structure, is an additive spherical category over `k` that is non-degenerate.
+/-- **Barrett–Westbury, Theorem 2.9.** Let `C` be an additive spherical category over the
+commutative ring `k`, a rigid linear monoidal category with a pivotal structure. The morphisms
+`f : X ⟶ Y` whose left trace pairing with every `g : Y ⟶ X` vanishes are the members of a tensor
+ideal `J` of `C`, and the quotient of `C` by `J`, with its induced linear, monoidal, rigid and
+pivotal structure, is an additive spherical category over `k` that is non-degenerate.
 
 Catalogue: qt-thm-quotient-by-negligible-morphisms
+Convention: over any commutative ring `k`.
 First proved or stated (we believe): Barrett, Westbury (1993), Spherical categories. -/
-theorem exists_tensorIdeal_quotient_isNonDegenerate (k : Type w) [Field k] (C : Type u)
+theorem exists_tensorIdeal_quotient_isNonDegenerate (k : Type w) [CommRing k] (C : Type u)
     [Category.{v} C] [MonoidalCategory C] [RigidCategory C] [PivotalCategoryB C]
     [Preadditive C] [Linear k C] [MonoidalPreadditive C] [MonoidalLinear k C]
     [IsAdditiveSpherical k C] :

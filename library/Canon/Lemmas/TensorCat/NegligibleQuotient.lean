@@ -46,7 +46,7 @@ namespace CategoryTheory
 
 open MonoidalCategory PivotalCategoryB
 
-variable {k : Type w} [Field k] {C : Type u} [Category.{v} C] [MonoidalCategory C]
+variable {k : Type w} [CommRing k] {C : Type u} [Category.{v} C] [MonoidalCategory C]
   [RightRigidCategory C] [PivotalCategoryB C] [Preadditive C] [Linear k C]
   [MonoidalPreadditive C] [MonoidalLinear k C]
 
@@ -151,7 +151,7 @@ variable [IsAdditiveSpherical k C]
 
 include k in
 /-- The identity of the unit object of an additive spherical category is not zero. -/
-theorem id_tensorUnit_ne_zero : 𝟙 (𝟙_ C) ≠ 0 := by
+theorem id_tensorUnit_ne_zero [Nontrivial k] : 𝟙 (𝟙_ C) ≠ 0 := by
   intro h
   have hinj := (IsAdditiveSpherical.algebraMap_bijective (k := k) (C := C)).1
   have : algebraMap k (End (𝟙_ C)) 1 = algebraMap k (End (𝟙_ C)) 0 := by
@@ -160,7 +160,7 @@ theorem id_tensorUnit_ne_zero : 𝟙 (𝟙_ C) ≠ 0 := by
 
 include k in
 /-- The dimension of the unit object of an additive spherical category is not zero. -/
-theorem dim_tensorUnit_ne_zero : dim (𝟙_ C) ≠ 0 := by
+theorem dim_tensorUnit_ne_zero [Nontrivial k] : dim (𝟙_ C) ≠ 0 := by
   intro h
   have := isIso_dim_unit (C := C)
   apply id_tensorUnit_ne_zero k C
@@ -173,40 +173,32 @@ theorem dim_tensorUnit_ne_zero : dim (𝟙_ C) ≠ 0 := by
 zero. -/
 theorem eq_zero_of_mem_negligible_tensorUnit {t : 𝟙_ C ⟶ 𝟙_ C}
     (ht : t ∈ (TensorIdeal.negligible k C).hom (𝟙_ C) (𝟙_ C)) : t = 0 := by
-  obtain ⟨a, rfl⟩ := (IsAdditiveSpherical.algebraMap_bijective (k := k) (C := C)).2 t
   have h := (TensorIdeal.mem_negligible_iff_forall_leftTrace_comp_eq_zero _).1 ht (𝟙 _)
-  rw [Category.comp_id, Algebra.algebraMap_eq_smul_one] at h
-  have h' : a • dim (𝟙_ C) = 0 := by
-    rw [dim, ← leftTrace_smul]; exact h
-  rcases smul_eq_zero.1 h' with ha | hd
-  · rw [ha, map_zero]
-  · exact absurd hd (dim_tensorUnit_ne_zero k C)
+  simpa [leftTrace_unit, dim_unit] using h
 
 /-- The scalars are exactly the endomorphisms of the unit object of the quotient of an additive
 spherical category by its negligible morphisms. -/
 theorem negligible_quotient_algebraMap_bijective :
     Function.Bijective (algebraMap k (End (𝟙_ (TensorIdeal.negligible k C).Quotient))) := by
-  have hne : (TensorIdeal.negligible k C).quotientFunctor.map (𝟙 (𝟙_ C)) ≠ 0 := fun h =>
-    id_tensorUnit_ne_zero k C (eq_zero_of_mem_negligible_tensorUnit k C
-      (((TensorIdeal.negligible k C).quotientFunctor_map_eq_zero_iff (𝟙 (𝟙_ C))).1 h))
   have hmap : ∀ a : k, algebraMap k (End (𝟙_ (TensorIdeal.negligible k C).Quotient)) a =
-      a • (TensorIdeal.negligible k C).quotientFunctor.map (𝟙 (𝟙_ C)) := by
+      (TensorIdeal.negligible k C).quotientFunctor.map (algebraMap k (End (𝟙_ C)) a) := by
     intro a
-    rw [Algebra.algebraMap_eq_smul_one, Functor.map_id]
-    rfl
+    rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, Functor.map_smul]
+    exact congrArg (a • ·) ((TensorIdeal.negligible k C).quotientFunctor.map_id (𝟙_ C)).symm
   constructor
   · rw [injective_iff_map_eq_zero]
     intro a ha
-    rw [hmap] at ha
-    exact (smul_eq_zero.1 ha).resolve_right hne
+    have hmem : (algebraMap k (End (𝟙_ C)) a : 𝟙_ C ⟶ 𝟙_ C) ∈
+        (TensorIdeal.negligible k C).hom (𝟙_ C) (𝟙_ C) :=
+      ((TensorIdeal.negligible k C).quotientFunctor_map_eq_zero_iff
+        (algebraMap k (End (𝟙_ C)) a : 𝟙_ C ⟶ 𝟙_ C)).1 ((hmap a).symm.trans ha)
+    exact (IsAdditiveSpherical.algebraMap_bijective (k := k) (C := C)).1
+      ((eq_zero_of_mem_negligible_tensorUnit k C hmem).trans (map_zero _).symm)
   · intro f'
     obtain ⟨f, rfl⟩ :=
       (TensorIdeal.negligible k C).quotientFunctor_map_surjective (𝟙_ C) (𝟙_ C) f'
     obtain ⟨a, rfl⟩ := (IsAdditiveSpherical.algebraMap_bijective (k := k) (C := C)).2 f
-    refine ⟨a, ?_⟩
-    have h1 : algebraMap k (End (𝟙_ C)) a = a • 𝟙 (𝟙_ C) := Algebra.algebraMap_eq_smul_one a
-    rw [hmap, ← Functor.map_smul]
-    exact congrArg _ h1.symm
+    exact ⟨a, hmap a⟩
 
 /-- The quotient of an additive spherical category by its negligible morphisms is an additive
 spherical category. -/
@@ -354,7 +346,7 @@ theorem PivotalCategoryB.rightTrace_rightAdjointMate_comp_eq_zero {X Y : C} {f :
     ← leftTrace_eq_rightTrace_rightAdjointMate, leftTrace_comp_comm]
   exact hf _
 
-variable {k : Type w} [Field k] [Linear k C] [MonoidalPreadditive C] [MonoidalLinear k C]
+variable {k : Type w} [CommRing k] [Linear k C] [MonoidalPreadditive C] [MonoidalLinear k C]
 
 namespace TensorIdeal
 

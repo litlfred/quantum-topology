@@ -25,7 +25,7 @@ after, gives a member, and tensoring a member with any morphism of `C`, on the r
 left, gives a member.
 
 See more: etingof-ostrik-semisimplification p.3 -/
-structure TensorIdeal (k : Type w) [Field k] (C : Type u) [Category.{v} C] [Preadditive C]
+structure TensorIdeal (k : Type w) [CommRing k] (C : Type u) [Category.{v} C] [Preadditive C]
     [Linear k C] [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear k C] where
   /-- The subspace of the morphisms from `X` to `Y` that belong to the ideal. -/
   hom (X Y : C) : Submodule k (X ⟶ Y)
